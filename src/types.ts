@@ -6,8 +6,8 @@ export type Localized<T = string> = Record<Lang, T>;
 /** Sections of the site, in navigation order. About is the landing page. */
 export type TabId = 'about' | 'portfolio' | 'articles';
 
-/** Tabs that have a page heading + short/detailed description (About renders a landing instead). */
-export type PageId = Exclude<TabId, 'about'>;
+/** Sections that render a page heading (Notes now starts straight with its list). */
+export type PageId = 'portfolio';
 
 export interface DescSection {
   title: Localized;
@@ -75,7 +75,6 @@ export interface ArticleSection {
 
 export interface Article {
   slug: string;
-  kind: 'article' | 'note';
   date: Date;
   tag: Localized;
   title: Localized;

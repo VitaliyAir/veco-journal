@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react';
 import { useLang } from '../i18n/LangContext';
-import PageHeader from './PageHeader';
 import { articles } from '../data/articles';
 import type { Article, ArticleEmbed, Lang } from '../types';
 
@@ -191,6 +190,17 @@ function ArticleReader({ article, onBack }: { article: Article; onBack: () => vo
   );
 }
 
+/** Короткий анонс: первое предложение (до ~160 знаков), иначе обрезка по слову. */
+function excerpt(text: string, max = 160) {
+  const flat = text.replace(/\s*\n\s*/g, ' ').trim();
+  if (flat.length <= max) return flat;
+  const cut = flat.slice(0, max);
+  const sentence = cut.match(/^(.{60,}?[.!?])(\s|$)/);
+  if (sentence) return sentence[1];
+  const at = cut.lastIndexOf(' ');
+  return `${(at > 80 ? cut.slice(0, at) : cut).trimEnd()}…`;
+}
+
 export default function ArticlesPanel() {
   const { lang } = useLang();
   const [open, setOpenState] = useState<Article | null>(
@@ -204,37 +214,24 @@ export default function ArticlesPanel() {
   if (open) return <ArticleReader article={open} onBack={() => setOpen(null)} />;
 
   return (
-    <>
-      <PageHeader page="articles" />
-      <div className="news-feed">
-        {articles.map(a => (
-          <article key={a.slug}>
-            <div className="news-meta">
-              <span className="tile-tag">{a.tag[lang]}</span>
-              {'  '}
-              {formatDate(a.date, lang)}
-            </div>
-            <h3
-              className="news-headline article-list-title"
-              onClick={() => setOpen(a)}
+    <ol className="notes-list">
+      {articles.map(a => (
+        <li className="note-row" key={a.slug}>
+          <time className="note-date" dateTime={a.date.toISOString().slice(0, 10)}>
+            {formatDate(a.date, lang)}
+          </time>
+          <div className="note-body">
+            <a
+              className="note-title"
+              href={`#${a.slug}`}
+              onClick={(e) => { e.preventDefault(); setOpen(a); }}
             >
               {a.title[lang]}
-            </h3>
-            <div className="news-card">
-              {a.lead[lang] && (
-                <p style={{ margin: 0, color: 'var(--fg-muted)', lineHeight: 1.6 }}>
-                  {a.lead[lang].split('\n')[0]}
-                </p>
-              )}
-              <button className="article-read-btn" onClick={() => setOpen(a)}>
-                {a.kind === 'note'
-                  ? (lang === 'ru' ? 'Читать заметку' : 'Read note')
-                  : (lang === 'ru' ? 'Читать статью' : 'Read article')}
-              </button>
-            </div>
-          </article>
-        ))}
-      </div>
-    </>
+            </a>
+            {a.lead[lang] && <p className="note-lead">{excerpt(a.lead[lang])}</p>}
+          </div>
+        </li>
+      ))}
+    </ol>
   );
 }

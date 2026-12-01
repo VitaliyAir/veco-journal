@@ -1,6 +1,6 @@
 import { useLang } from '../i18n/LangContext';
 import {
-  canDo, diary, diaryLead, diaryNote, headline, headlineSub, languages, now,
+  canDo, diary, diaryLead, diaryNote, headlineSub, languages, now,
   openToOffers, positioning, stack,
 } from '../data/about';
 import { portfolio } from '../data/portfolio';
@@ -37,10 +37,7 @@ export default function AboutPanel({ onNavigate }: AboutPanelProps) {
   return (
     <div className="about-page">
       <header className="about-hero">
-        <h1 className="about-title">
-          <span className="about-title-lead">{headline[lang]}</span>
-          <span className="about-title-sub">{headlineSub[lang]}</span>
-        </h1>
+        <h1 className="about-claim">{headlineSub[lang]}</h1>
         <p className="about-lead">{positioning[lang]}</p>
         <div className="about-actions">
           <a

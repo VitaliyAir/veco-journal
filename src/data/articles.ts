@@ -3,7 +3,6 @@ import type { Article } from '../types';
 export const articles: Article[] = [
   {
     slug: 'vibecoding-games',
-    kind: 'note',
     date: new Date('2026-11-20'),
     tag: { ru: 'Заметка', en: 'Note' },
     title: {
@@ -42,7 +41,6 @@ export const articles: Article[] = [
   },
   {
       slug: 'visualizing-science-facts',
-      kind: 'note',
       date: new Date('2026-11-15'),
       tag: { ru: 'Заметка', en: 'Note' },
       title: {
@@ -115,7 +113,6 @@ export const articles: Article[] = [
     },
   {
       slug: '.NET learning roadmap',
-      kind: 'note',
       date: new Date('2026-11-05'),
       tag: { ru: 'Заметка', en: 'Note' },
       title: {
@@ -272,7 +269,6 @@ export const articles: Article[] = [
   },
   {
     slug: 'llm-rf-it-market-analysis',
-    kind: 'note',
     date: new Date('2026-10-28'),
     tag: { ru: 'Заметка', en: 'Note' },
     title: {

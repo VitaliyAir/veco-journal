@@ -1,12 +1,6 @@
 import type { Localized } from '../types';
 
-/** Заголовок лендинга: принцип работы, а не перечисление категорий. */
-export const headline: Localized = {
-  ru: 'Код, который решает задачи, а не существует ради красивых строчек',
-  en: 'Code that solves problems — not code that exists for pretty lines',
-};
-
-/** Вторая строка заголовка: кто и с каким опытом. */
+/** Заголовок лендинга: кто и с каким опытом. */
 export const headlineSub: Localized = {
   ru: '17+ лет в бэкенд-разработке, с фулстек-проектами и DevOps-практиками по ходу',
   en: '17+ years in backend development, with full-stack projects and DevOps practice along the way',
@@ -90,10 +84,10 @@ export const languages: Localized = {
   en: 'English — B2, French — A2',
 };
 
-/** Строка «Сейчас» — заменяет раздел «Достижения» со старой главной. */
+/** Строка «Сейчас» — чем занят в последнее время. */
 export const now: Localized = {
-  ru: 'Все продукты выведены на публичный сервер и продолжают развиваться. Параллельно — практика DevOps с Claude Code.',
-  en: 'All products are live on a public server and keep evolving. In parallel — DevOps practice with Claude Code.',
+  ru: 'Изучаю запуск LLM-моделей на десктопе и методы усиления RAG. Отдельное внимание — изоляции и безопасности данных: как надёжно хранить и контролировать доступ к контексту в локальных и гибридных сценариях.',
+  en: 'I am studying how to run LLM models on a desktop and ways to strengthen RAG. Separate attention — data isolation and security: how to store context reliably and control access to it in local and hybrid scenarios.',
 };
 
 /** Closing block: the author is currently open to work, with a direct contact. */
