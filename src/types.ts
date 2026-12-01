@@ -6,8 +6,8 @@ export type Localized<T = string> = Record<Lang, T>;
 /** Sections of the site, in navigation order. About is the landing page. */
 export type TabId = 'about' | 'portfolio' | 'articles';
 
-/** Tabs that have a page heading + short/detailed description. */
-export type PageId = TabId;
+/** Tabs that have a page heading + short/detailed description (About renders a landing instead). */
+export type PageId = Exclude<TabId, 'about'>;
 
 export interface DescSection {
   title: Localized;
@@ -25,6 +25,8 @@ export interface PortfolioItem {
   descSections?: DescSection[];
   deps?: string[];
   apiOnly?: boolean;
+  /** Show on the About landing as selected work. */
+  featured?: boolean;
 }
 
 export interface SidebarLink {

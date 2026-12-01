@@ -47,7 +47,7 @@ export default function App() {
       <div className="tab-panel active" id={`panel-${tab}`} role="tabpanel">
         {tab === 'portfolio' && <Sidebar links={portfolioLinks} />}
         <main className="content">
-          {tab === 'about'     && <AboutPanel />}
+          {tab === 'about'     && <AboutPanel onNavigate={changeTab} />}
           {tab === 'portfolio' && <PortfolioGrid />}
           {tab === 'articles'  && <ArticlesPanel />}
         </main>

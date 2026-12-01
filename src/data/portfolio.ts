@@ -82,7 +82,8 @@ export const portfolio: PortfolioItem[] = [
     ],
     deps: ['VStorage'],
     github: 'https://github.com/VitaliyAir/vgplanner',
-    url: 'https://vgplanner.155-212-168-28.sslip.io'
+    url: 'https://vgplanner.155-212-168-28.sslip.io',
+    featured: true
   },
   {
     tag: { ru: 'Инструмент', en: 'Tool' },
@@ -155,7 +156,8 @@ export const portfolio: PortfolioItem[] = [
       },
     ],
     github: 'https://github.com/VitaliyAir/vlink',
-    url: 'https://vlinks.155-212-168-28.sslip.io'
+    url: 'https://vlinks.155-212-168-28.sslip.io',
+    featured: true
   },
   {
     tag: { ru: 'Библиотека', en: 'Library' },

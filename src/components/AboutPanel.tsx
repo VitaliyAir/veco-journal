@@ -1,6 +1,11 @@
 import { useLang } from '../i18n/LangContext';
-import { aboutIntro, aboutItems, openToOffers } from '../data/about';
-import PageHeader from './PageHeader';
+import {
+  canDo, diary, diaryLead, diaryNote, headline, headlineSub, languages, now,
+  openToOffers, positioning, stack,
+} from '../data/about';
+import { portfolio } from '../data/portfolio';
+import { articles } from '../data/articles';
+import type { Lang, TabId } from '../types';
 
 function TelegramIcon() {
   return (
@@ -10,53 +15,177 @@ function TelegramIcon() {
   );
 }
 
-export default function AboutPanel() {
+function formatDate(date: Date, lang: Lang) {
+  return date.toLocaleDateString(lang === 'ru' ? 'ru-RU' : 'en-GB', {
+    day: 'numeric', month: 'long', year: 'numeric',
+  });
+}
+
+interface AboutPanelProps {
+  /** Switch to another section of the site. */
+  onNavigate: (tab: TabId) => void;
+}
+
+export default function AboutPanel({ onNavigate }: AboutPanelProps) {
   const { lang, t } = useLang();
+  const featured = portfolio.filter(p => p.featured);
+  const latest = [...articles]
+    .sort((a, b) => b.date.getTime() - a.date.getTime())
+    .slice(0, 3);
+  const resume = openToOffers.profiles[0];
 
   return (
-    <>
-      <PageHeader page="about" />
-      <div className="about-content">
-        <h3 className="about-subheader">{t('about_subheader')}</h3>
-        <p className="about-intro">{aboutIntro[lang]}</p>
-        <ul className="about-list">
-          {aboutItems.map((item, i) => (
-            <li key={i} className="about-item">
-              <span className="about-item-label">{item.label[lang]}:</span>
-              {' '}{item.body[lang]}
-            </li>
-          ))}
-        </ul>
-
-        <section className="about-open">
-          <h3>{openToOffers.title[lang]}</h3>
-          <ul>
-            {openToOffers.cases.map((text, i) => <li key={i}>{text[lang]}</li>)}
-          </ul>
-          <div className="contact-actions">
+    <div className="about-page">
+      <header className="about-hero">
+        <h1 className="about-title">
+          <span className="about-title-lead">{headline[lang]}</span>
+          <span className="about-title-sub">{headlineSub[lang]}</span>
+        </h1>
+        <p className="about-lead">{positioning[lang]}</p>
+        <div className="about-actions">
+          <a
+            className="about-btn about-btn--primary"
+            href={openToOffers.telegram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <TelegramIcon />
+            {openToOffers.contactLabel[lang]}
+          </a>
+          {resume && (
             <a
-              className="tg-link"
-              href={openToOffers.telegram.url}
+              className="about-btn about-btn--ghost"
+              href={resume.url}
               target="_blank"
               rel="noopener noreferrer"
             >
-              <TelegramIcon />
-              <span>{openToOffers.contactLabel[lang]}: {openToOffers.telegram.handle}</span>
+              {resume.label[lang]}
             </a>
-            {openToOffers.profiles.map((profile) => (
-              <a
-                key={profile.url}
-                className="profile-link"
-                href={profile.url}
-                target="_blank"
-                rel="noopener noreferrer"
+          )}
+          <button className="about-btn about-btn--link" onClick={() => onNavigate('portfolio')}>
+            {t('about_see_work')} →
+          </button>
+        </div>
+      </header>
+
+      <section className="about-section">
+        <h2 className="about-section-title">{t('about_what')}</h2>
+        <div className="can-grid">
+          {canDo.map(item => (
+            <article className="can-card" key={item.title.en}>
+              <h3>{item.title[lang]}</h3>
+              <p>{item.body[lang]}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="about-section">
+        <h2 className="about-section-title">{t('about_stack')}</h2>
+        <div className="chips">
+          {stack.map(tech => <span className="chip" key={tech}>{tech}</span>)}
+        </div>
+        <p className="about-note">{t('about_languages')}: {languages[lang]}</p>
+      </section>
+
+      <section className="about-section">
+        <h2 className="about-section-title">{t('about_now')}</h2>
+        <div className="now-line">
+          <p>{now[lang]}</p>
+        </div>
+      </section>
+
+      <section className="about-section">
+        <h2 className="about-section-title">{t('about_diary')}</h2>
+        <p className="diary-lead">{diaryLead[lang]}</p>
+        <ol className="diary">
+          {diary.map((step, i) => (
+            <li key={step.title.en} className={i === diary.length - 1 ? 'is-now' : undefined}>
+              <div className="diary-body">
+                <h3>{step.title[lang]}</h3>
+                {step.body[lang].split('\n\n').map((para, j) => <p key={j}>{para}</p>)}
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="diary-note">{diaryNote[lang]}</p>
+      </section>
+
+      {featured.length > 0 && (
+        <section className="about-section">
+          <h2 className="about-section-title">{t('about_featured')}</h2>
+          <div className="featured-grid">
+            {featured.map(p => (
+              <button
+                type="button"
+                className="featured-card"
+                key={p.name}
+                onClick={() => onNavigate('portfolio')}
               >
-                {profile.label[lang]}
-              </a>
+                <span className="featured-tag">{p.tag[lang]}</span>
+                <span className="featured-name">{p.name}</span>
+                <span className="featured-desc">{p.desc[lang]}</span>
+                <span className="featured-more">{t('about_see_work')} →</span>
+              </button>
             ))}
           </div>
         </section>
-      </div>
-    </>
+      )}
+
+      {latest.length > 0 && (
+        <section className="about-section">
+          <h2 className="about-section-title">{t('about_latest')}</h2>
+          <div className="latest-list">
+            {latest.map(a => (
+              <button
+                type="button"
+                className="latest-item"
+                key={a.slug}
+                onClick={() => onNavigate('articles')}
+              >
+                <span className="latest-date">{formatDate(a.date, lang)}</span>
+                <span className="latest-title">{a.title[lang]}</span>
+              </button>
+            ))}
+          </div>
+          <button
+            type="button"
+            className="about-btn about-btn--link latest-more"
+            onClick={() => onNavigate('articles')}
+          >
+            {t('about_all_notes')} →
+          </button>
+        </section>
+      )}
+
+      <section className="about-open">
+        <h3>{openToOffers.title[lang]}</h3>
+        <ul>
+          {openToOffers.cases.map((text, i) => <li key={i}>{text[lang]}</li>)}
+        </ul>
+        <div className="contact-actions">
+          <a
+            className="tg-link"
+            href={openToOffers.telegram.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <TelegramIcon />
+            <span>{openToOffers.contactLabel[lang]}: {openToOffers.telegram.handle}</span>
+          </a>
+          {openToOffers.profiles.map((profile) => (
+            <a
+              key={profile.url}
+              className="profile-link"
+              href={profile.url}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              {profile.label[lang]}
+            </a>
+          ))}
+        </div>
+      </section>
+    </div>
   );
 }
