@@ -7,7 +7,6 @@ https://vitaliyair.github.io/veco-journal/
 
 | Path | What lives there |
 |---|---|
-| `src/data/news.ts` | News items (newest first) |
 | `src/data/portfolio.ts` | Portfolio projects |
 | `src/data/site.ts` | Profile / contact links |
 | `src/i18n/translations.ts` | UI texts in RU and EN |

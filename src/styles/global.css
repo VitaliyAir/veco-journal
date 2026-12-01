@@ -182,11 +182,6 @@ body {
 /* ── Content ── */
 .content { flex: 4; min-width: 0; padding-bottom: 52px; }
 
-/* ── Home two-column grid ── */
-.home-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: flex-start; width: 100%; }
-.home-news { min-width: 0; }
-.home-achievements { min-width: 0; padding-bottom: 52px; }
-
 /* ── News feed ── */
 .news-feed { display: flex; flex-direction: column; gap: 36px; max-width: 660px; }
 
@@ -209,32 +204,6 @@ body {
   background: var(--surface);
   box-shadow: var(--shadow);
 }
-
-/* Quote style */
-.quote-block { display: flex; flex-direction: column; gap: 12px; }
-.quote-line {
-  font-family: var(--font-d);
-  font-style: italic;
-  font-size: 1.04rem;
-  line-height: 1.65;
-  color: var(--fg);
-  margin: 0;
-  padding-left: 16px;
-  border-left: 2px solid var(--accent);
-}
-
-/* Project mini-list style */
-.proj-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
-.proj-list li { display: flex; flex-direction: column; gap: 2px; }
-.proj-name { font-weight: 600; color: var(--fg); font-size: .9rem; }
-.proj-name em { font-style: normal; color: var(--accent); margin-right: 4px; }
-.proj-blurb { font-size: .85rem; color: var(--fg-muted); line-height: 1.5; }
-
-/* Divider between posts */
-.news-divider { border: none; border-top: 1px solid var(--border); }
-
-/* ── Empty state ── */
-.empty-state { padding: 40px 0; color: var(--fg-muted); font-size: .875rem; }
 
 /* ── Portfolio ── */
 .portfolio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
@@ -506,34 +475,6 @@ body {
 /* ── Right sidebar (Home) ── */
 .sidebar-right { max-width: 260px; display: flex; flex-direction: column; gap: 16px; }
 
-/* ── Milestones ── */
-.milestone-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
-.milestone { padding-left: 12px; border-left: 2px solid var(--border); }
-.milestone--in_progress { border-left-color: var(--accent); }
-.milestone--done { border-left-color: var(--fg-muted); }
-.milestone-status {
-  font-size: .68rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: var(--accent);
-}
-.milestone-title { font-size: .88rem; font-weight: 600; color: var(--fg); margin: 2px 0 4px; }
-.milestone-desc { font-size: .8rem; color: var(--fg-muted); line-height: 1.5; margin: 0; }
-
-/* ── Milestones feed ── */
-.milestones-feed { display: flex; flex-direction: column; gap: 12px; }
-.milestones-feed .sidebar-heading { margin-bottom: 4px; }
-.milestones-timeline { display: flex; flex-direction: column; gap: 0; }
-.timeline-item { display: flex; gap: 12px; align-items: flex-start; }
-.timeline-rail { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; padding-top: 6px; }
-.timeline-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
-.timeline-line { width: 1px; flex: 1; min-height: 16px; background: var(--border); margin: 4px 0; }
-.milestone-card { display: flex; flex-direction: column; gap: 4px; flex: 1; margin-bottom: 12px; }
-.milestone-card-title { font-size: .9rem; font-weight: 600; color: var(--fg); margin: 0; line-height: 1.35; }
-.milestone-card-desc { font-size: .82rem; color: var(--fg-muted); line-height: 1.55; margin: 0; }
-.timeline-step-label { font-size: .68rem; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--fg-muted); opacity: .6; margin: 0 0 4px; }
-
 /* ── About ── */
 .about-content { max-width: 660px; }
 .about-subheader { font-size: .7rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--fg-muted); margin: 0 0 14px; }
@@ -606,16 +547,9 @@ body {
   .tab-panel.active { flex-direction: column; }
   .sidebar { max-width: 100%; position: static; }
   .portfolio-grid { grid-template-columns: 1fr 1fr; }
-  .home-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 420px) {
   .portfolio-grid { grid-template-columns: 1fr; }
   .tab-btn { padding: 9px 14px; }
   .site-title { font-size: 1.2rem; }
 }
-
-.news-intro { margin: 0 0 16px; font-size: .9rem; color: var(--fg-muted); }
-.news-outro { margin: 16px 0 0; font-size: .85rem; color: var(--fg-muted); }
-.news-outro a { color: var(--accent); font-weight: 500; text-decoration: none; }
-.news-outro a:hover { text-decoration: underline; }
-.news-demo-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
