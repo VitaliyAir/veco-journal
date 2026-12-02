@@ -2,8 +2,8 @@ import type { Localized } from '../types';
 
 /** Заголовок лендинга: кто и с каким опытом. */
 export const headlineSub: Localized = {
-  ru: '17+ лет в бэкенд-разработке, с фулстек-проектами и DevOps-практиками по ходу',
-  en: '17+ years in backend development, with full-stack projects and DevOps practice along the way',
+  ru: '17+ лет в бэкенд-разработке, с фулстек-проектами и DevOps-практиками',
+  en: '17+ years in backend development, with full-stack projects and DevOps practice',
 };
 
 /** Что из этого следует для заказчика — 1–2 строки под заголовком. */

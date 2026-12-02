@@ -82,8 +82,46 @@ export const portfolio: PortfolioItem[] = [
     ],
     deps: ['VStorage'],
     github: 'https://github.com/VitaliyAir/vgplanner',
-    url: 'https://vgplanner.155-212-168-28.sslip.io',
-    featured: true
+    url: 'https://planner.155-212-168-28.sslip.io/',
+    featured: true,
+    // Из руководства пользователя (Docs/UserGuide): пять коротких блоков вместо полного текста.
+    guideSections: [
+      {
+        title: { ru: 'Что умеет', en: 'What it does' },
+        body: {
+          ru: 'Четыре раздела: планирование дня, недели и месяца; дерево «зачем → что»; история сделанного по дням; статистика по целям и задачам.',
+          en: 'Four sections: day, week and month planning; a "why → what" goal tree; a day-by-day history of what was done; statistics on goals and tasks.',
+        },
+      },
+      {
+        title: { ru: 'Дерево целей', en: 'Goal tree' },
+        body: {
+          ru: 'Цель верхнего уровня, дочерние цели и задачи — три уровня глубины. У каждой задачи есть проработанность в четыре ступени (идея → изучить → готова к работе → детально) и приоритет, который виден и в дереве, и в календаре.',
+          en: 'A top-level goal, child goals and tasks — three levels deep. Every task has a four-step readiness level (idea → research → ready → detailed) and a priority visible both in the tree and in the calendar.',
+        },
+      },
+      {
+        title: { ru: 'Планирование', en: 'Planning' },
+        body: {
+          ru: 'Задачи попадают в день, когда им назначена дата. Внутри плитки дня: +T — задача, +A — напоминание, +N — заметка дня. Включённые «Активные» поднимаются в колонку справа; оценка в минутах не даёт набрать на день больше, чем в нём часов.',
+          en: 'Tasks appear on the day they are scheduled for. Inside a day tile: +T for a task, +A for a reminder, +N for a day note. Switched-on "active" tasks rise into the right-hand column; the minute estimate keeps the day from being overbooked.',
+        },
+      },
+      {
+        title: { ru: 'История и статистика', en: 'History and statistics' },
+        body: {
+          ru: 'История собирает журнал дня: задача, заметка о работе, потраченное время, смена статуса. Статистика — таблица по датам; снимки на конец дня пишет фоновое задание, поэтому она сама превращается в дневник движения задач.',
+          en: 'History collects the day log: task, work note, time spent, status change. Statistics is a table by date; background snapshots at the end of each day turn it into a diary of task movement.',
+        },
+      },
+      {
+        title: { ru: 'Ежедневный цикл', en: 'Daily loop' },
+        body: {
+          ru: 'Утром включить «Активна» у двух-трёх задач. Вечером — журнал каждой: что сделано, сколько времени, новый статус. Раз в неделю — «История» и «Статистика»: видно, где план разошёлся с реальностью.',
+          en: 'In the morning turn on "active" for two or three tasks. In the evening fill the log for each: what was done, how long it took, the new status. Once a week check History and Statistics to see where the plan drifted from reality.',
+        },
+      },
+    ],
   },
   {
     tag: { ru: 'Инструмент', en: 'Tool' },
@@ -156,7 +194,7 @@ export const portfolio: PortfolioItem[] = [
       },
     ],
     github: 'https://github.com/VitaliyAir/vlink',
-    url: 'https://vlinks.155-212-168-28.sslip.io',
+    url: 'https://links.155-212-168-28.sslip.io/',
     featured: true
   },
   {

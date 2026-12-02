@@ -12,6 +12,8 @@ export type PageId = 'portfolio';
 export interface DescSection {
   title: Localized;
   body: Localized;
+  /** Optional screenshot shown under the text. */
+  image?: { src: string; caption: Localized };
 }
 
 export interface PortfolioItem {
@@ -23,15 +25,12 @@ export interface PortfolioItem {
   url: string;
   diagram?: (lang: Lang) => string;
   descSections?: DescSection[];
+  /** Short blocks lifted from the product's user guide (shown on the project page). */
+  guideSections?: DescSection[];
   deps?: string[];
   apiOnly?: boolean;
   /** Show on the About landing as selected work. */
   featured?: boolean;
-}
-
-export interface SidebarLink {
-  name: string;
-  url: string;
 }
 
 /** Static SVG illustration rendered with `<object type="image/svg+xml">`. */
