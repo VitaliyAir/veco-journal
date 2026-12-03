@@ -1,14 +1,16 @@
 import type { Localized } from '../types';
 
-/** Заголовок лендинга: кто и с каким опытом. */
+/** Заголовок лендинга: кто и с каким опытом.
+ *  Неразрывные дефисы в составных словах и неразрывные пробелы после предлогов,
+ *  иначе браузер рвёт «фулстек-проектами» и вешает предлог в конец строки. */
 export const headlineSub: Localized = {
-  ru: '17+ лет в бэкенд-разработке, с фулстек-проектами и DevOps-практиками',
+  ru: '17+ лет в\u00a0бэкенд‑разработке, с\u00a0фулстек‑проектами и\u00a0DevOps‑практиками',
   en: '17+ years in backend development, with full-stack projects and DevOps practice',
 };
 
 /** Что из этого следует для заказчика — 1–2 строки под заголовком. */
 export const positioning: Localized = {
-  ru: 'В последнее время усиливаю этот стек AI-Driven Engineering — и в связке этого достаточно, чтобы закрывать задачи, которые обычно стоят перед небольшой IT-командой.',
+  ru: 'В последнее время усиливаю этот стек AI‑Driven Engineering — и\u00a0в\u00a0связке этого достаточно, чтобы закрывать задачи, которые обычно стоят перед\u00a0небольшой IT‑командой.',
   en: 'Lately I have been strengthening this stack with AI-Driven Engineering — together that is enough to cover the work a small IT team usually faces.',
 };
 

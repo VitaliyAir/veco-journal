@@ -325,7 +325,7 @@ body {
   margin: 0 0 8px;
 }
 .page-lead { font-size: 1rem; font-weight: 500; color: var(--fg); margin: 0 0 10px; }
-.page-desc { font-size: .9rem; color: var(--fg-muted); line-height: 1.6; margin: 0; }
+.page-desc { font-size: .9rem; color: var(--fg-muted); line-height: 1.6; margin: 0; text-wrap: pretty; }
 
 /* ── Article reader ── */
 .article-reader { max-width: 1320px; }
@@ -513,6 +513,7 @@ body {
   color: var(--fg-muted);
   margin: 0;
   max-width: 64ch;
+  text-wrap: pretty;
 }
 .about-hero-note {
   margin: 10px 0 0;
