@@ -84,6 +84,7 @@ export const portfolio: PortfolioItem[] = [
     github: 'https://github.com/VitaliyAir/vgplanner',
     url: 'https://planner.155-212-168-28.sslip.io/',
     featured: true,
+    guideUrl: 'guides/vgplanner/index.html',
     // Из руководства пользователя (Docs/UserGuide): пять коротких блоков вместо полного текста.
     guideSections: [
       {
@@ -195,7 +196,8 @@ export const portfolio: PortfolioItem[] = [
     ],
     github: 'https://github.com/VitaliyAir/vlink',
     url: 'https://links.155-212-168-28.sslip.io/',
-    featured: true
+    featured: true,
+    guideUrl: 'guides/vlinks/index.html'
   },
   {
     tag: { ru: 'Библиотека', en: 'Library' },

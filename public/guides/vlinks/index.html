@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLinks — Руководство пользователя</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root{
+    --bg:#F5F4F1; --surface:#FFFFFF; --fg:#1C1B19; --muted:#5E5B53;
+    --border:#DDD9D0; --accent:#2D5A3D; --soft:#EBF2ED;
+    --font-d:'Playfair Display',Georgia,serif; --font-u:Inter,system-ui,sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root{ --bg:#131311; --surface:#1D1C1A; --fg:#E8E5DF; --muted:#928F86;
+           --border:#2C2B27; --accent:#4A9060; --soft:#182A1E; }
+  }
+  *{ box-sizing:border-box }
+  body{ margin:0; background:var(--bg); color:var(--fg); font-family:var(--font-u);
+        font-size:16px; line-height:1.68; -webkit-font-smoothing:antialiased }
+  .topbar{ position:sticky; top:0; z-index:5; display:flex; align-items:center; gap:18px;
+           padding:14px max(24px, env(safe-area-inset-left)); background:var(--bg);
+           border-bottom:1px solid var(--border) }
+  .topbar a{ color:var(--accent); text-decoration:none; font-size:.9rem; font-weight:600 }
+  .topbar a:hover{ text-decoration:underline }
+  .topbar .sep{ color:var(--border) }
+  .topbar .hero{ color:var(--muted); font-size:.9rem }
+  main{ max-width:860px; margin:0 auto; padding:40px 24px 80px }
+  h1{ font-family:var(--font-d); font-size:clamp(1.8rem,4vw,2.4rem); line-height:1.15;
+      margin:0 0 28px; letter-spacing:-.01em }
+  h2{ font-family:var(--font-d); font-size:clamp(1.25rem,2.4vw,1.55rem); line-height:1.25;
+      margin:34px 0 12px }
+  h3{ font-size:1.05rem; margin:26px 0 10px }
+  p{ margin:0 0 14px }
+  ul,ol{ margin:0 0 16px; padding-left:1.3em }
+  li{ margin-bottom:6px }
+  a{ color:var(--accent) }
+  hr{ border:none; border-top:1px solid var(--border); margin:30px 0 6px }
+  code{ background:var(--soft); padding:1px 5px; border-radius:4px; font-size:.9em }
+  pre{ background:var(--surface); border:1px solid var(--border); border-radius:10px;
+       padding:16px 18px; overflow:auto; margin:0 0 18px }
+  pre code{ background:none; padding:0; font-size:.86rem; line-height:1.55 }
+  blockquote{ margin:0 0 18px; padding:10px 16px; border-left:3px solid var(--accent);
+              background:var(--soft); border-radius:0 8px 8px 0 }
+  blockquote p{ margin:0 }
+  figure{ margin:18px 0 22px }
+  figure img{ display:block; width:100%; height:auto; border:1px solid var(--border);
+              border-radius:10px; background:var(--surface) }
+  figcaption{ margin-top:8px; font-size:.82rem; color:var(--muted); line-height:1.5 }
+  img{ max-width:100%; height:auto }
+  table{ border-collapse:collapse; width:100%; font-size:.9rem }
+  .table-wrap{ overflow-x:auto; margin:0 0 20px }
+  th,td{ border:1px solid var(--border); padding:8px 10px; text-align:left; vertical-align:top }
+  th{ background:var(--soft); font-weight:600 }
+  /* таблицы-развороты из гайдов: картинка слева, список справа */
+  table td img{ margin:0 }
+  @media (max-width:720px){
+    /* Таблицы данных на телефоне превращаются в карточки: три колонки не влезают. */
+    table, thead, tbody, tr, th, td{ display:block; width:auto !important }
+    thead{ display:none }
+    tr{ border:1px solid var(--border); border-radius:10px; padding:10px 12px; margin-bottom:12px }
+    td{ border:none; padding:2px 0 }
+    td:first-child{ font-weight:600 }
+    tr td:empty{ display:none }
+    .table-wrap{ overflow:visible }
+    /* ASCII-схемы в гайдах не влезают по ширине — переносим строки вместо обрезки */
+    pre{ white-space:pre-wrap; word-break:break-word }
+  }
+  footer{ max-width:860px; margin:0 auto; padding:0 24px 60px; color:var(--muted); font-size:.82rem }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a href="../../">VEco·Journal</a>
+  <span class="sep">/</span>
+  <span class="hero">VLinks — Руководство пользователя</span>
+</div>
+<main>
+<h1 id="vlinks-как-пользоваться">VLinks — как пользоваться</h1>
+<p>VLinks — личная библиотека ссылок. Всё, что вы находите в интернете, складывается в одно место: с телефона, с ноутбука, с рабочего компьютера. Это одна и та же библиотека — чтобы не пересылать себе ссылки в мессенджер и не искать их через историю браузера.</p>
+<hr>
+<h2 id="1-какие-задачи-это-решает">1. Какие задачи это решает</h2>
+<p><strong>«Увидел интересное, а потом не нашёл».</strong> Ссылка сохраняется в два движения и остаётся навсегда — не в переписке, не во вкладках, а в библиотеке.</p>
+<p><strong>«Сохранил на телефоне — понадобилось на компьютере».</strong> Библиотека живёт на сервере, поэтому всё, что вы добавили в дороге, уже ждёт вас дома.</p>
+<p><strong>«Нужно найти то, что читал полгода назад».</strong> Поиск по названию, описанию и адресу, теги и папки — найти можно даже по обрывку воспоминания.</p>
+<p><strong>«Хочу понимать, открывают ли ссылку, которой я поделился».</strong> Короткий адрес считает переходы: сколько раз открыли и с какого устройства.</p>
+<p><strong>«Ссылка больше не нужна, но удалять жалко».</strong> Архив убирает её с глаз, сохраняя вместе с историей переходов.</p>
+<hr>
+<h2 id="2-что-есть-внутри">2. Что есть внутри</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Что</th><th>Зачем</th></tr></thead>
+<tbody>
+<tr><td>Ссылки</td><td>Основа: адрес, название, описание, домен, время сохранения</td></tr>
+<tr><td>Папки</td><td>Дерево любой глубины: «Разработка → Backend → .NET»</td></tr>
+<tr><td>Теги</td><td>Метки на ссылке, по ним удобно фильтровать</td></tr>
+<tr><td>Избранное</td><td>Звёздочка — то, что нужно всегда под рукой</td></tr>
+<tr><td>Архив</td><td>Отложить в сторону, не удаляя</td></tr>
+<tr><td>Короткие ссылки</td><td>Поделиться красивым адресом и увидеть, сколько раз открыли</td></tr>
+<tr><td>Журнал переходов</td><td>Кто, когда, с какого браузера и устройства открывал</td></tr>
+</tbody>
+</table></div>
+<p>Главное правило: <strong>одна ссылка — одна запись.</strong> Если сохранить её второй раз, дубля не будет.</p>
+<hr>
+<h2 id="3-как-устроен-экран">3. Как устроен экран</h2>
+<p>Экран делится на три зоны, и вы всегда в одной из них.</p>
+<figure><img src="images/01-all-links.png" alt="Экран «Все ссылки»" loading="lazy"><figcaption>Экран «Все ссылки»</figcaption></figure>
+<p><strong>Сверху — сохранение.</strong> Самое частое действие, поэтому оно всегда на виду: вставили адрес — нажали Enter.</p>
+<p><strong>Слева — куда смотреть.</strong> Сначала разделы (Избранное, Все ссылки, Без папки), ниже — ваши папки с числом ссылок. Выбранная папка подсвечивается, а новые ссылки сразу падают в неё.</p>
+<p><strong>Справа — что нашлось.</strong> Заголовок раздела и счётчик, строка поиска, фильтр по тегам и галочка «Архив». Ниже — сами ссылки: иконка сайта, название, домен, путь папки, теги и когда сохранили.</p>
+<blockquote><p><strong>Важно:</strong> разделы слева — это не разные места, а виды на одну библиотеку. Переключение ничего не копирует и не перемещает.</p></blockquote>
+<hr>
+<h2 id="4-истории-как-это-выглядит-в-жизни">4. Истории: как это выглядит в жизни</h2>
+<h3 id="4-1-увидел-сайт-в-дороге-открыл-дома">4.1. Увидел сайт в дороге — открыл дома</h3>
+<p>Самая частая ситуация. На телефоне вы листаете ленту, попадается статья, читать сейчас некогда.</p>
+<p><strong>На телефоне:</strong></p>
+<ol>
+<li>Откройте VLinks и вставьте адрес в верхнюю строку.</li>
+<li>Нажмите <strong>Сохранить</strong> — или Enter на клавиатуре.</li>
+<li>Всё. Папку и теги можно не заполнять: разберёте потом.</li>
+</ol>
+<figure><img src="images/11-mobile.png" alt="VLinks на телефоне" loading="lazy"><figcaption>VLinks на телефоне</figcaption></figure>
+<p><strong>Дома на компьютере:</strong></p>
+<ol>
+<li>Откройте тот же адрес и войдите — библиотека та же самая.</li>
+<li>Ссылка уже наверху раздела <strong>Все ссылки</strong>: новые идут первыми.</li>
+<li>Не нашли — введите в поиск слово из названия.</li>
+</ol>
+<blockquote><p><strong>Почему это работает:</strong> ссылки хранятся на сервере, а не в браузере. Телефон и компьютер просто показывают одно и то же.</p></blockquote>
+<hr>
+<h3 id="4-2-сохранить-быстро-не-заполняя-ничего">4.2. Сохранить быстро, не заполняя ничего</h3>
+<p>Иногда нужно просто «не потерять» адрес прямо сейчас.</p>
+<ol>
+<li>Скопируйте ссылку в любом приложении.</li>
+<li>Переключитесь в VLinks и нажмите <strong>Ctrl+V</strong> в любом месте страницы — адрес сам попадёт в поле, курсор встанет туда же.</li>
+<li>Enter.</li>
+</ol>
+<p>Название подставляется автоматически по заголовку страницы, а если сайт не ответил — ссылкой останется сам адрес. Позже можно поправить это в карточке.</p>
+<p>Если начали вводить не ту ссылку — <strong>кнопка-ластик</strong> слева от полей очистит всё разом.</p>
+<hr>
+<h3 id="4-3-подробнее-заполнить-название-папку-и-теги-сразу">4.3. Подробнее: заполнить название, папку и теги сразу</h3>
+<p>Когда хочется порядка с первого раза, заполните поля целиком.</p>
+<figure><img src="images/06-save-link-filled.png" alt="Сохранение с папкой и тегами" loading="lazy"><figcaption>Сохранение с папкой и тегами</figcaption></figure>
+<ol>
+<li><strong>Вставьте ссылку.</strong> Без <code>https://</code> тоже примет — добавит сам.</li>
+<li><strong>Название</strong> — как ссылка будет выглядеть в списке. Необязательно.</li>
+<li><strong>Папка</strong> — начните печатать, приложение подскажет существующие пути. Можно ввести новый путь через <code>/</code>, но если такой папки нет, ссылка сохранится <strong>без</strong> папки — приложение честно об этом скажет.</li>
+<li><strong>Теги</strong> — через запятую или пробел, без решётки: <code>design, inspiration</code>.</li>
+<li><strong>короткая</strong> — галочка, если сразу нужен короткий адрес для отправки.</li>
+<li><strong>Сохранить</strong>.</li>
+</ol>
+<p>После сохранения поля очищаются, а выбранная слева папка остаётся подставленной — удобно добавлять подряд несколько ссылок в один раздел.</p>
+<hr>
+<h3 id="4-4-разложить-накопившееся-по-папкам">4.4. Разложить накопившееся по папкам</h3>
+<p>Раз в неделю полезно пройти по разделу <strong>Без папки</strong> — там лежит всё, что сохранили наспех.</p>
+<ol>
+<li>Слева откройте <strong>Без папки</strong>.</li>
+<li>У нужной строки нажмите <strong>троеточие → Переместить…</strong></li>
+<li>Выберите папку в дереве. Пункт «Без папки» вернёт ссылку обратно.</li>
+</ol>
+<figure><img src="images/03-folder-frontend.png" alt="Ссылки внутри папки" loading="lazy"><figcaption>Ссылки внутри папки</figcaption></figure>
+<p>Папки создаются кнопкой <strong>плюс</strong> в заголовке «Папки» слева. В окне — только название и иконка; иконку можно не выбирать.</p>
+<figure><img src="images/10-new-folder.png" alt="Новая папка" loading="lazy"><figcaption>Новая папка</figcaption></figure>
+<p>Внутри папки путь не повторяется в каждой строке, а в заголовке видно, где вы находитесь. По любому сегменту пути можно кликнуть и подняться выше.</p>
+<p>Удалить папку можно только пустой — если внутри есть ссылки, приложение откажет, чтобы ничего не потерялось.</p>
+<hr>
+<h3 id="4-5-найти-ссылку-через-полгода">4.5. Найти ссылку через полгода</h3>
+<p>Вы помните, что было «что-то про хуки в React», но не помните где.</p>
+<ol>
+<li>Начните с раздела: искать внутри папки быстрее, чем везде.</li>
+<li>Введите в <strong>поиск</strong> слово из названия, описания или адреса. Искать по кнопке не нужно — результат появляется сам через мгновение.</li>
+<li>Не помогло — нажмите на <strong>тег</strong> в любой подходящей строке: останутся только ссылки с этой меткой.</li>
+</ol>
+<figure><img src="images/04-search.png" alt="Поиск" loading="lazy"><figcaption>Поиск</figcaption></figure>
+<p><strong>Фильтры складываются.</strong> Например: папка «Разработка / Frontend» + тег <code>#react</code> + слово <code>hooks</code> — останется именно то, что нужно. Снять фильтр можно в селекте «Все теги» или крестиком на чипе домена.</p>
+<figure><img src="images/05-tag-filter.png" alt="Фильтр по тегу" loading="lazy"><figcaption>Фильтр по тегу</figcaption></figure>
+<p>Полезная мелочь: <strong>клик по домену</strong> в строке оставляет только ссылки с этого сайта — так быстро собирается «всё, что я читал на Хабре».</p>
+<p>Искать можно и в архиве: для этого поставьте галочку <strong>Архив</strong> в панели фильтров.</p>
+<hr>
+<h3 id="4-6-поделиться-ссылкой-и-узнать-открыли-ли-её">4.6. Поделиться ссылкой и узнать, открыли ли её</h3>
+<p>Нужно отправить ссылку так, чтобы она выглядела аккуратно и было видно, читают ли её.</p>
+<ol>
+<li>Сохраните ссылку (или откройте существующую: <strong>троеточие → Подробнее…</strong>).</li>
+<li>В нижней части карточки нажмите <strong>Создать короткую ссылку</strong>.</li>
+<li>Скопируйте короткий адрес кнопкой рядом — и отправляйте.</li>
+</ol>
+<figure><img src="images/07-link-detail.png" alt="Карточка ссылки с короткими адресами и журналом переходов" loading="lazy"><figcaption>Карточка ссылки с короткими адресами и журналом переходов</figcaption></figure>
+<p>Дальше в карточке видно:</p>
+<ul>
+<li><strong>сколько раз открыли</strong> каждую короткую ссылку;</li>
+<li><strong>когда был последний переход</strong>;</li>
+<li><strong>журнал</strong>: время, источник (короткая ссылка, приложение, расширение), браузер, ОС, устройство, откуда пришли, IP. Галочка «показать ботов» добавляет автоматические обходы — чтобы не путать их с живыми читателями.</li>
+</ul>
+<p>Короткую ссылку можно <strong>выключить</strong> («Активна») или поставить ей <strong>срок</strong> — по истечении она пометится как «истекла» и перестанет вести на страницу. Длинная ссылка при этом останется рабочей.</p>
+<hr>
+<h3 id="4-7-убрать-с-глаз-но-не-удалять">4.7. Убрать с глаз, но не удалять</h3>
+<p>Две разные вещи для двух разных случаев.</p>
+<p><strong>Избранное</strong> — то, что нужно постоянно. Звёздочка в строке, раздел <strong>Избранное</strong> слева.</p>
+<figure><img src="images/02-favorites.png" alt="Избранное" loading="lazy"><figcaption>Избранное</figcaption></figure>
+<p><strong>Архив</strong> — то, что больше не актуально, но удалять жалко. Галочка «Архив» показывает архивные ссылки, а пункт меню «Вернуть из архива» возвращает обратно.</p>
+<figure><img src="images/09-archive.png" alt="Архив" loading="lazy"><figcaption>Архив</figcaption></figure>
+<blockquote><p>Архивная ссылка продолжает работать и считать переходы. Архив — это «убрать с полки», а не «выбросить».</p></blockquote>
+<p>Удаление — отдельное действие: <strong>троеточие → Удалить</strong>, с подтверждением. Учтите: вместе со ссылкой перестают работать её короткие адреса.</p>
+<hr>
+<h3 id="4-8-что-ещё-умеет-строка-ссылки">4.8. Что ещё умеет строка ссылки</h3>
+<figure><img src="images/08-link-actions.png" alt="Меню действий" loading="lazy"><figcaption>Меню действий</figcaption></figure>
+<div class="table-wrap"><table>
+<thead><tr><th>Действие</th><th>Когда нужно</th></tr></thead>
+<tbody>
+<tr><td><strong>Подробнее…</strong></td><td>Поправить название, описание, теги; посмотреть переходы</td></tr>
+<tr><td><strong>Переместить…</strong></td><td>Разложить по папкам</td></tr>
+<tr><td><strong>В архив / Вернуть</strong></td><td>Убрать с глаз или вернуть</td></tr>
+<tr><td><strong>Обновить заголовок и иконку</strong></td><td>Сайт переименовал страницу, а в списке старое название</td></tr>
+<tr><td><strong>Удалить</strong></td><td>Совсем</td></tr>
+</tbody>
+</table></div>
+<p>Звёздочка слева от троеточия — быстрый способ положить ссылку в избранное. Клик по названию открывает сайт в новой вкладке и записывается как переход.</p>
+<hr>
+<h2 id="5-если-что-то-пошло-не-так">5. Если что-то пошло не так</h2>
+<p><strong>Ссылка «уже была сохранена».</strong> Дублей приложение не создаёт: значит, эта ссылка в библиотеке уже есть, и вы, скорее всего, её видите — проверьте поиск.</p>
+<p><strong>«Папка не найдена».</strong> Скорее всего, опечатка или такого пути нет. Ссылка сохранится без папки — потом её можно переместить вручную.</p>
+<p><strong>«Не больше 20 тегов».</strong> Лимит на одну ссылку. Обычно хватает трёх-четырёх.</p>
+<p><strong>Ссылки нет на другом устройстве.</strong> Проверьте: не включён ли фильтр «Архив», не выбран ли другой раздел, и тот ли это аккаунт — вход идёт через Keycloak, и логин виден в правом верхнем углу.</p>
+<p><strong>Короткая ссылка не открывается.</strong> Посмотрите в карточке: не выключена ли «Активна» и не истёк ли срок.</p>
+<hr>
+<h2 id="6-три-привычки-которые-экономят-время">6. Три привычки, которые экономят время</h2>
+<ol>
+<li><strong>Ctrl+V в любом месте окна</strong> — самый быстрый способ сохранить.</li>
+<li><strong>Звёздочка сразу</strong> — потом не придётся вспоминать, что из этого было важным.</li>
+<li><strong>Короткая ссылка для отправки</strong> — и вы уже знаете, открыли её или нет.</li>
+</ol>
+</main>
+<footer>Документ из репозитория продукта VLinks. Снят на демо-стенде; данные тестовые.</footer>
+</body>
+</html>

@@ -13,7 +13,23 @@ https://vitaliyair.github.io/veco-journal/
 | `src/components/` | UI components |
 | `src/styles/global.css` | Styles |
 | `public/astronomy/simple/` | Astronomy demos (SVG schemes + HTML/JS interactive models), embedded in the "Visualizing Science Facts" note |
+| `public/guides/` | User guides of the portfolio products (generated, see below) |
+| `tools/build-guides.mjs` | Renders the guides from the product repos into `public/guides/` |
 | `.github/workflows/deploy.yml` | Build + deploy to GitHub Pages on push to `main` |
+
+## User guides
+
+The portfolio links to user-guide pages of VGoalsPlanner and VLinks. They are **generated once
+and committed**, because the product repos are not checked out on CI:
+
+```powershell
+node tools/build-guides.mjs   # markdown -> public/guides/<slug>/index.html + images
+npm run build
+```
+
+Source paths are set in `tools/build-guides.mjs` (`D:\Family\Developer\VGoalsPlanner\docs\userguide\UserGuide.md`
+and `D:\Family\Developer\VLinks\docs\userguide\UserGuide.md`). Re-run the script whenever a guide
+changes, then commit `public/guides/`.
 
 ## One-time setup
 

@@ -31,6 +31,8 @@ export interface PortfolioItem {
   apiOnly?: boolean;
   /** Show on the About landing as selected work. */
   featured?: boolean;
+  /** Static user-guide page (public/guides/<slug>), opened in a new tab. */
+  guideUrl?: string;
 }
 
 /** Static SVG illustration rendered with `<object type="image/svg+xml">`. */

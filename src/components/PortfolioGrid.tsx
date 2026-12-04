@@ -48,6 +48,11 @@ function ProjectPage({ item, onBack }: { item: PortfolioItem; onBack: () => void
         <a className="about-btn about-btn--ghost" href={item.github} target="_blank" rel="noopener noreferrer">
           {t('github_label')}
         </a>
+        {item.guideUrl && (
+          <a className="about-btn about-btn--ghost" href={item.guideUrl} target="_blank" rel="noopener noreferrer">
+            {t('guide_button')}
+          </a>
+        )}
       </div>
 
       {item.apiOnly && <p className="project-note">{t('api_only')}</p>}
