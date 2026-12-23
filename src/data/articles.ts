@@ -2,6 +2,47 @@ import type { Article } from '../types';
 
 export const articles: Article[] = [
   {
+    slug: 'mechanisms-for-kids',
+    date: new Date('2026-12-23'),
+    tag: { ru: 'Заметка', en: 'Note' },
+    title: {
+      ru: 'Показать ребенку наглядно принципы работы разных механизмов ( Технология )',
+      en: 'Show a child how different mechanisms work (Technology)',
+    },
+    lead: {
+      ru: 'Интерактивная 3D-модель, где ребёнок сам вращает звенья и видит, как работают десять механизмов — от кривошипа до вариатора.',
+      en: 'An interactive 3D model where a child turns the parts and sees how ten mechanisms work — from a crank to a variator.',
+    },
+    sections: [
+      {
+        paragraphs: {
+          ru: [
+            'Интерактивную модель можно крутить, приближать и рассматривать со всех сторон. Достаточно повернуть колесо или нажать «Авто» — и видно, как вращение превращается в движение поршня, толкателя или рейки.',
+            'В списке десять механизмов: кривошипно-шатунный, кулачковый, цилиндрическая и коническая зубчатые передачи, червячная, реечная, мальтийский, ременная, цепная и вариатор. Для каждого показаны принцип работы, назначение и свойства, а подписи на модели объясняют её детали.',
+          ],
+          en: [
+            'The interactive model can be spun, zoomed and inspected from any side. Just turn the wheel or press "Auto" — and you can see rotation turn into the motion of a piston, a cam follower or a rack.',
+            'There are ten mechanisms in the list: crank-and-slider, cam, spur and bevel gears, worm, rack, Maltese cross, belt and chain drives, and a simplified variator. Each one explains how it works, what it is for and its trade-offs, while labels on the model point out the parts.',
+          ],
+        },
+        image: {
+          src: 'images/notes/mechanisms-3d.png',
+          caption: {
+            ru: 'Первый кадр демо: кривошипно-шатунный механизм в интерактивной 3D-модели.',
+            en: 'The first frame of the demo: the crank-and-slider mechanism in the interactive 3D model.',
+          },
+        },
+        link: {
+          text: { ru: 'Открыть интерактивную 3D-модель →', en: 'Open the interactive 3D model →' },
+          url: {
+            ru: 'mechanisms/index.html',
+            en: 'mechanisms/index.html',
+          },
+        },
+      },
+    ],
+  },
+  {
     slug: 'vibecoding-games',
     date: new Date('2026-11-20'),
     tag: { ru: 'Заметка', en: 'Note' },

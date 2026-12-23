@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Механизмы — 3D интерактив (Three.js)</title>
+<style>
+  :root {
+    --bg: #0f1115;
+    --panel: #171a21;
+    --panel2: #1e222b;
+    --text: #e6e8ee;
+    --muted: #9aa3b2;
+    --accent: #4da3ff;
+    --border: #2a2f3a;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    overflow: hidden;
+  }
+  #app {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    height: 100vh;
+  }
+  #sidebar {
+    background: var(--panel);
+    border-right: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 12px;
+  }
+  #sidebar h1 { font-size: 16px; margin: 0 0 10px; }
+  .mech-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 10px 12px;
+    margin-bottom: 6px;
+    background: var(--panel2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: .15s;
+  }
+  .mech-btn:hover { border-color: var(--accent); }
+  .mech-btn.active { background: #22324a; border-color: var(--accent); }
+  #main {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  #canvasWrap {
+    flex: 1;
+    position: relative;
+    min-height: 0;
+    overflow: hidden;
+  }
+  canvas { display: block; }
+  #info {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    max-width: 380px;
+    background: rgba(23,26,33,.92);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 13px;
+    line-height: 1.45;
+    backdrop-filter: blur(6px);
+    z-index: 5;
+  }
+  #info h2 { margin: 0 0 6px; font-size: 15px; color: var(--accent); }
+  #info .row { margin: 4px 0; }
+  #info b { color: #cfe3ff; }
+  #controls {
+    background: var(--panel);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #controls label { font-size: 13px; color: var(--muted); }
+  .control-label { font-size: 13px; color: var(--muted); }
+  .dial {
+    position: relative;
+    flex: none;
+    width: 84px;
+    height: 84px;
+    border-radius: 50%;
+    border: 3px solid #8f98a8;
+    background: radial-gradient(circle at 35% 30%, #596273 0, #272d38 48%, #101318 100%);
+    box-shadow: inset 0 0 0 2px #0c0f14, inset 0 0 0 5px rgba(255,255,255,.06), 0 4px 14px rgba(0,0,0,.55);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    outline: none;
+  }
+  .dial:active { cursor: grabbing; }
+  .dial:focus-visible { box-shadow: inset 0 0 0 2px #0c0f14, 0 0 0 3px var(--accent); }
+  .dial__track {
+    position: absolute;
+    inset: 7px;
+    border: 1px dashed rgba(255,255,255,.22);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .dial__knob {
+    position: absolute;
+    inset: 11px;
+    border-radius: 50%;
+    border: 2px solid #aeb7c6;
+    background: radial-gradient(circle at 38% 30%, #414957, #1a1f28 72%);
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.12), 0 2px 5px rgba(0,0,0,.45);
+    pointer-events: none;
+    transform-origin: 50% 50%;
+  }
+  .dial__mark {
+    position: absolute;
+    top: 3px;
+    left: 50%;
+    width: 3px;
+    height: 22px;
+    margin-left: -1.5px;
+    border-radius: 2px;
+    background: #f4f6fb;
+    box-shadow: 0 0 6px rgba(255,255,255,.35);
+  }
+  #angleVal { width: 58px; text-align: right; font-variant-numeric: tabular-nums; }
+  #autoBtn {
+    padding: 8px 14px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--panel2);
+    color: var(--text);
+    cursor: pointer;
+  }
+  #autoBtn.on { background: #22324a; border-color: var(--accent); }
+
+  /* Подписи элементов */
+  #labelsSvg {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+    z-index: 3;
+  }
+  #labelsLayer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 4;
+  }
+  .label {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    background: rgba(15, 17, 21, .88);
+    border: 1px solid #2a2f3a;
+    border-radius: 6px;
+    padding: 3px 8px;
+    font-size: 12px;
+    color: #e6e8ee;
+    white-space: nowrap;
+    pointer-events: none;
+    box-shadow: 0 2px 8px rgba(0,0,0,.35);
+  }
+  .label-line {
+    stroke: #4da3ff;
+    stroke-width: 1.2;
+    stroke-dasharray: 3 3;
+    opacity: .85;
+  }
+
+  @media (max-width: 800px) {
+    #app { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+    #sidebar {
+      max-height: 34vh;
+      border-right: none;
+      border-bottom: 1px solid var(--border);
+    }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="sidebar">
+    <h1>Механизмы</h1>
+    <div id="list"></div>
+  </aside>
+  <main id="main">
+    <div id="canvasWrap">
+      <div id="info"></div>
+      <svg id="labelsSvg"></svg>
+      <div id="labelsLayer"></div>
+    </div>
+    <div id="controls">
+      <span id="dialLabel" class="control-label">θ ведущего звена</span>
+      <div id="dial" class="dial" role="slider" tabindex="0" aria-labelledby="dialLabel" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0">
+        <span class="dial__track" aria-hidden="true"></span>
+        <span id="dialKnob" class="dial__knob"><span class="dial__mark"></span></span>
+      </div>
+      <span id="angleVal">0°</span>
+      <button id="autoBtn">▶ Авто</button>
+    </div>
+  </main>
+</div>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+    "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+  }
+}
+</script>
+
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/* ======================= СЦЕНА ======================= */
+const wrap = document.getElementById('canvasWrap');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(wrap.clientWidth, wrap.clientHeight);
+wrap.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0f1115);
+scene.fog = new THREE.Fog(0x0f1115, 22, 55);
+
+const camera = new THREE.PerspectiveCamera(42, wrap.clientWidth / wrap.clientHeight, 0.1, 200);
+camera.position.set(0.4, 2.0, 11);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 1.5, 0);
+
+scene.add(new THREE.HemisphereLight(0xffffff, 0x223344, 1.15));
+const dir = new THREE.DirectionalLight(0xffffff, 1.5);
+dir.position.set(5, 10, 8);
+scene.add(dir);
+const dir2 = new THREE.DirectionalLight(0x88aaff, 0.65);
+dir2.position.set(-8, 4, -6);
+scene.add(dir2);
+
+const grid = new THREE.GridHelper(40, 40, 0x2a3344, 0x1a2230);
+grid.position.y = -0.01;
+scene.add(grid);
+
+/* ======================= МАТЕРИАЛЫ ======================= */
+const matMetal  = new THREE.MeshStandardMaterial({ color: 0xb8c4d6, metalness: .85, roughness: .3 });
+const matAccent = new THREE.MeshStandardMaterial({ color: 0x4da3ff, metalness: .5, roughness: .35 });
+const matOrange = new THREE.MeshStandardMaterial({ color: 0xff9a4d, metalness: .4, roughness: .4 });
+const matGreen  = new THREE.MeshStandardMaterial({ color: 0x5fd08a, metalness: .3, roughness: .5 });
+const matDark   = new THREE.MeshStandardMaterial({ color: 0x2a2f3a, metalness: .3, roughness: .7 });
+const matBelt   = new THREE.MeshStandardMaterial({ color: 0xd8dee9, metalness: .2, roughness: .6 });
+
+function cyl(r, h, mat, radial = 24) {
+  return new THREE.Mesh(new THREE.CylinderGeometry(r, r, h, radial), mat);
+}
+function box(w, h, d, mat) {
+  return new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+}
+function makeGear(radius, teeth, thickness, mat) {
+  const g = new THREE.Group();
+  const body = cyl(radius, thickness, mat, 48);
+  body.rotation.x = Math.PI / 2;
+  g.add(body);
+  const toothGeo = new THREE.BoxGeometry(radius * 0.22, radius * 0.22, thickness);
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    const t = new THREE.Mesh(toothGeo, mat);
+    const r = radius + radius * 0.08;
+    t.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
+    t.rotation.z = a;
+    g.add(t);
+  }
+  const hub = cyl(radius * 0.18, thickness * 1.4, matDark, 20);
+  hub.rotation.x = Math.PI / 2;
+  g.add(hub);
+  return g;
+}
+
+// Звёздочка для цепи: узкие зубья и тонкий диск, чтобы цепь шла по зубьям,
+// а её боковые пластины проходили снаружи, а не лежали на передней грани.
+function makeChainSprocket(radius, teeth, mat) {
+  const g = new THREE.Group();
+  const rootR = radius * 0.84;
+  const thickness = 0.09;
+  const toothHeight = radius - rootR;
+  const toothBaseW = Math.max(0.075, radius * 0.10);
+  const toothTipW = toothBaseW * 0.38;
+
+  const body = cyl(rootR, thickness, mat, 56);
+  body.rotation.x = Math.PI / 2;
+  g.add(body);
+
+  // Зуб сужается к вершине и входит в цепь между её боковыми пластинами.
+  const toothShape = new THREE.Shape();
+  toothShape.moveTo(-toothBaseW / 2, -toothHeight / 2);
+  toothShape.lineTo(toothBaseW / 2, -toothHeight / 2);
+  toothShape.lineTo(toothTipW / 2, toothHeight / 2);
+  toothShape.lineTo(-toothTipW / 2, toothHeight / 2);
+  toothShape.closePath();
+  const toothGeo = new THREE.ExtrudeGeometry(toothShape, {
+    depth: 0.08,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.005,
+    bevelSegments: 1,
+  });
+  toothGeo.translate(0, 0, -0.04);
+
+  for (let i = 0; i < teeth; i++) {
+    const a = (i / teeth) * Math.PI * 2;
+    const tooth = new THREE.Mesh(toothGeo, mat);
+    const r = rootR + toothHeight / 2;
+    tooth.position.set(Math.cos(a) * r, Math.sin(a) * r, 0);
+    // Ось зуба — радиальная: иначе он лежит вдоль окружности.
+    tooth.rotation.z = a - Math.PI / 2;
+    g.add(tooth);
+  }
+
+  const hub = cyl(radius * 0.18, thickness * 1.35, matDark, 24);
+  hub.rotation.x = Math.PI / 2;
+  g.add(hub);
+  return g;
+}
+
+/* ======================= ОПИСАНИЯ ======================= */
+const MECHANISMS = {
+  crank: {
+    title: 'Кривошипно-шатунный механизм (КШМ)',
+    desc: {
+      'Принцип': 'Кривошип вращается, шатун передаёт движение ползуну, движущемуся поступательно.',
+      'Функция': 'Вращение ↔ поступательное движение (вопрос 21).',
+      'Свойства': 'Простота, надёжность; неравномерность скорости ползуна, мёртвые точки.',
+      'Смежные': 'Кривошипно-кулисный, кривошипно-ползунный, дезаксиальный КШМ.'
+    },
+    build: buildCrank
+  },
+  cam: {
+    title: 'Кулачковый механизм',
+    desc: {
+      'Принцип': 'Кулачок + толкатель; профиль кулачка задаёт закон движения.',
+      'Функция': 'Вращение → колебательное / возвратно-поступательное с заданной скоростью (вопросы 25, 30).',
+      'Свойства': 'Программируемый закон движения; ограниченный ход, износ, динамические нагрузки.',
+      'Смежные': 'Кулачково-рычажный, барабанный кулачок, кулачково-зубчатый.'
+    },
+    build: buildCam
+  },
+  spur: {
+    title: 'Цилиндрическая зубчатая передача',
+    desc: {
+      'Принцип': 'Зацепление зубьев двух колёс с параллельными осями.',
+      'Функция': 'Изменение скорости/момента, передача между параллельными валами (вопросы 22, 24, 27).',
+      'Свойства': 'Компактность, точность, постоянное передаточное отношение, без проскальзывания.',
+      'Смежные': 'Косозубая, шевронная, планетарная, реечная.'
+    },
+    build: buildSpur
+  },
+  bevel: {
+    title: 'Коническая зубчатая передача',
+    desc: {
+      'Принцип': 'Зацепление конических колёс с пересекающимися осями (обычно 90°).',
+      'Функция': 'Передача вращения между пересекающимися валами (вопрос 28).',
+      'Свойства': 'Изменение направления оси; требует точной регулировки зазора.',
+      'Смежные': 'Гипоидная, ортогональная коническая, планетарная коническая.'
+    },
+    build: buildBevel
+  },
+  worm: {
+    title: 'Червячная передача',
+    desc: {
+      'Принцип': 'Червяк (винт) + червячное колесо; оси скрещиваются.',
+      'Функция': 'Большое передаточное отношение, передача между скрещивающимися валами.',
+      'Свойства': 'Компактность, самоторможение; низкий КПД, нагрев.',
+      'Смежные': 'Глобоидная, винтовая, гипоидная.'
+    },
+    build: buildWorm
+  },
+  rack: {
+    title: 'Реечная передача',
+    desc: {
+      'Принцип': 'Зубчатое колесо + зубчатая рейка.',
+      'Функция': 'Вращение → поступательное (и наоборот).',
+      'Свойства': 'Точность позиционирования, большие усилия; ограниченный ход.',
+      'Смежные': 'Винт-гайка, реечно-рычажная.'
+    },
+    build: buildRack
+  },
+  maltese: {
+    title: 'Мальтийский механизм',
+    desc: {
+      'Принцип': 'Цевка ведущего диска входит в паз мальтийского креста.',
+      'Конструкция': '4 радиальных паза, вогнутые дуги блокировки; пауза 270°.',
+      'Функция': 'Вращение → прерывистое вращение с остановками (вопрос 29).',
+      'Свойства': 'Фиксированный шаг; ударные нагрузки на высоких скоростях.',
+      'Смежные': 'Храповой, кулачково-мальтийский.'
+    },
+    build: buildMaltese
+  },
+  belt: {
+    title: 'Ременная передача',
+    desc: {
+      'Принцип': 'Гибкая связь (ремень) + шкивы.',
+      'Функция': 'Передача вращения на расстояние, плавность (вопрос 23).',
+      'Свойства': 'Бесшумность, защита от перегрузок; ограничение по мощности/точности.',
+      'Смежные': 'Клиноремённая, зубчато-ремённая, вариаторная.'
+    },
+    build: buildBelt
+  },
+  chain: {
+    title: 'Цепная передача',
+    desc: {
+      'Принцип': 'Цепь + звёздочки.',
+      'Функция': 'Передача вращения на расстояние без проскальзывания.',
+      'Свойства': 'Жёсткая кинематическая связь, выше КПД; смазка, шум, пульсации.',
+      'Смежные': 'Роликовая, втулочная, зубчатая цепь.'
+    },
+    build: buildChain
+  },
+  variator: {
+    title: 'Вариатор (упрощённо)',
+    desc: {
+      'Принцип': 'Изменение рабочего радиуса шкивов / фрикционных элементов.',
+      'Функция': 'Плавное (бесступенчатое) изменение скорости вращения (вопрос 26).',
+      'Свойства': 'Непрерывность регулирования; ограниченный диапазон, износ.',
+      'Смежные': 'Фрикционный, тороидный, цепной вариатор, гидротрансформатор.'
+    },
+    build: buildVariator
+  }
+};
+
+/* ======================= ВЫБОР ======================= */
+let current = null;
+
+function clearCurrent() {
+  if (current) {
+    scene.remove(current.group);
+    current.group.traverse(o => {
+      if (o.geometry) o.geometry.dispose();
+    });
+    current = null;
+  }
+}
+
+/* ======================= ВСПОМОГАТЕЛЬНЫЕ ======================= */
+// Замкнутый контур открытой ремённой/цепной передачи: касательные по верхней
+// и нижней ветвям и внешние дуги вокруг шкивов. Раньше дуги шли по внутренним
+// сторонам шкивов, из-за чего цепь «заламывалась» внутрь.
+function beltCurve(p1, r1, p2, r2) {
+  const dx = p2.x - p1.x, dy = p2.y - p1.y;
+  const d = Math.hypot(dx, dy);
+  const base = Math.atan2(dy, dx);
+  const gamma = Math.asin(Math.min(1, Math.max(-1, (r2 - r1) / d)));
+  const top = base + Math.PI / 2 - gamma;
+  const bottom = base - Math.PI / 2 + gamma;
+
+  const nTop = new THREE.Vector2(Math.cos(top), Math.sin(top));
+  const nBottom = new THREE.Vector2(Math.cos(bottom), Math.sin(bottom));
+  const p1Top = p1.clone().addScaledVector(nTop, r1);
+  const p2Top = p2.clone().addScaledVector(nTop, r2);
+  const p1Bottom = p1.clone().addScaledVector(nBottom, r1);
+  const p2Bottom = p2.clone().addScaledVector(nBottom, r2);
+
+  const pts = [];
+  const seg = 18;
+  const lineSeg = 8;
+
+  // Верхняя ветвь: p1 → p2.
+  for (let i = 0; i <= lineSeg; i++) {
+    const t = i / lineSeg;
+    pts.push(new THREE.Vector3(
+      p1Top.x + (p2Top.x - p1Top.x) * t,
+      p1Top.y + (p2Top.y - p1Top.y) * t,
+      0
+    ));
+  }
+
+  // Внешняя дуга правого шкива: сверху вниз через правую сторону.
+  let sweepRight = bottom - top;
+  while (sweepRight > 0) sweepRight -= Math.PI * 2;
+  while (sweepRight < -Math.PI * 2) sweepRight += Math.PI * 2;
+  for (let i = 1; i <= seg; i++) {
+    const a = top + sweepRight * (i / seg);
+    pts.push(new THREE.Vector3(p2.x + Math.cos(a) * r2, p2.y + Math.sin(a) * r2, 0));
+  }
+
+  // Нижняя ветвь: p2 → p1.
+  for (let i = 0; i <= lineSeg; i++) {
+    const t = i / lineSeg;
+    pts.push(new THREE.Vector3(
+      p2Bottom.x + (p1Bottom.x - p2Bottom.x) * t,
+      p2Bottom.y + (p1Bottom.y - p2Bottom.y) * t,
+      0
+    ));
+  }
+
+  // Внешняя дуга левого шкива: снизу вверх через левую сторону.
+  const leftEnd = top - Math.PI * 2;
+  let sweepLeft = leftEnd - bottom;
+  while (sweepLeft > 0) sweepLeft -= Math.PI * 2;
+  while (sweepLeft < -Math.PI * 2) sweepLeft += Math.PI * 2;
+  for (let i = 1; i <= seg; i++) {
+    const a = bottom + sweepLeft * (i / seg);
+    pts.push(new THREE.Vector3(p1.x + Math.cos(a) * r1, p1.y + Math.sin(a) * r1, 0));
+  }
+
+  return new THREE.CatmullRomCurve3(pts, true);
+}
+
+function makeMovingMarkers(curve, count, color) {
+  const g = new THREE.Group();
+  const geo = new THREE.SphereGeometry(0.07, 8, 8);
+  const mat = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: .35, roughness: .4 });
+  for (let i = 0; i < count; i++) {
+    const m = new THREE.Mesh(geo, mat);
+    g.add(m);
+  }
+  function update(u) {
+    for (let i = 0; i < count; i++) {
+      const t = ((i / count) + u) % 1;
+      const p = curve.getPointAt(t);
+      g.children[i].position.copy(p);
+    }
+  }
+  return { group: g, update };
+}
+
+/* ======================= КШМ (исправленный, с подписями) ======================= */
+function buildCrank() {
+  const g = new THREE.Group();
+
+  const R = 0.85;
+  const L = 3.0;
+  const crankX = -2.2;
+  const crankY = 1.6;
+
+  const diskZ = -0.35;
+  const rodZ = 0.25;
+
+  // основание
+  const base = box(7.0, 0.2, 2.2, matDark);
+  base.position.y = -0.1;
+  g.add(base);
+
+  // диск-маховик сзади
+  const crankGroup = new THREE.Group();
+  crankGroup.position.set(crankX, crankY, diskZ);
+
+  const flywheel = new THREE.Mesh(
+    new THREE.CylinderGeometry(R + 0.35, R + 0.35, 0.12, 48),
+    matDark
+  );
+  flywheel.rotation.x = Math.PI / 2;
+  crankGroup.add(flywheel);
+
+  const web = new THREE.Mesh(
+    new THREE.CylinderGeometry(R * 0.75, R * 0.75, 0.14, 40),
+    matAccent
+  );
+  web.rotation.x = Math.PI / 2;
+  web.position.z = 0.07;
+  crankGroup.add(web);
+
+  // радиальные полоски-метки на синем диске
+  const stripeMat = new THREE.MeshStandardMaterial({ color: 0x0f131a, metalness: .2, roughness: .8 });
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const stripe = box(0.08, R * 1.15, 0.02, stripeMat);
+    stripe.position.set(Math.cos(a) * R * 0.42, Math.sin(a) * R * 0.42, 0.15);
+    stripe.rotation.z = a;
+    crankGroup.add(stripe);
+  }
+
+  // плоская метка-палец
+  const pinMark = new THREE.Mesh(
+    new THREE.CircleGeometry(0.11, 20),
+    matOrange
+  );
+  pinMark.position.set(R, 0, 0.16);
+  crankGroup.add(pinMark);
+
+  g.add(crankGroup);
+
+  // оранжевый палец-цапфа, вынесенный на плоскость шатуна
+  const pinLen = Math.abs(rodZ - (diskZ + 0.16)) + 0.06;
+  const pinBoss = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.1, 0.1, pinLen, 20),
+    matOrange
+  );
+  pinBoss.rotation.x = Math.PI / 2;
+  pinBoss.position.set(crankX + R, crankY, (rodZ + diskZ + 0.16) / 2);
+  g.add(pinBoss);
+
+  // цилиндр + поршень
+  const cylX = crankX + R + L * 0.8;
+  const cylY = crankY;
+  const wallLen = 2.4;
+
+  const wall1 = box(wallLen, 0.08, 0.55, matDark);
+  wall1.position.set(cylX, cylY + 0.36, rodZ);
+  g.add(wall1);
+
+  const wall2 = box(wallLen, 0.08, 0.55, matDark);
+  wall2.position.set(cylX, cylY - 0.36, rodZ);
+  g.add(wall2);
+
+  const capL = box(0.12, 0.8, 0.55, matDark);
+  capL.position.set(cylX - wallLen / 2, cylY, rodZ);
+  g.add(capL);
+
+  const capR = box(0.12, 0.8, 0.55, matDark);
+  capR.position.set(cylX + wallLen / 2, cylY, rodZ);
+  g.add(capR);
+
+  // поршень
+  const piston = new THREE.Group();
+  const pistonBody = box(0.7, 0.55, 0.4, matGreen);
+  piston.add(pistonBody);
+
+  const ring1 = box(0.74, 0.06, 0.44, matMetal);
+  ring1.position.y = 0.18;
+  piston.add(ring1);
+
+  const ring2 = ring1.clone();
+  ring2.position.y = -0.18;
+  piston.add(ring2);
+
+  g.add(piston);
+
+  // шатун
+  const rod = box(L, 0.12, 0.08, matMetal);
+  g.add(rod);
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+
+    const ax = crankX + Math.cos(a) * R;
+    const ay = crankY + Math.sin(a) * R;
+
+    const dy = ay - cylY;
+    const dx = Math.sqrt(Math.max(0, L * L - dy * dy));
+    const bx = ax + dx;
+
+    crankGroup.rotation.z = a;
+
+    piston.position.set(bx, cylY, rodZ);
+
+    rod.position.set((ax + bx) / 2, (ay + cylY) / 2, rodZ);
+    rod.rotation.z = Math.atan2(cylY - ay, bx - ax);
+
+    pinBoss.position.x = ax;
+    pinBoss.position.y = ay;
+  }
+
+  // === Подписи ===
+  const labels = [
+    { text: 'Станина', pos: new THREE.Vector3(0, 0, 0) },
+    { text: 'Кривошип / маховик', pos: new THREE.Vector3(crankX, crankY, diskZ) },
+    { text: 'Кривошипный палец', pos: new THREE.Vector3(crankX + R, crankY, rodZ) },
+    { text: 'Шатун', pos: new THREE.Vector3(0, 0, rodZ) },
+    { text: 'Поршень', pos: new THREE.Vector3(0, 0, rodZ) },
+    { text: 'Цилиндр / направляющие', pos: new THREE.Vector3(cylX, cylY + 0.45, rodZ) },
+    { text: 'Метка вращения', pos: new THREE.Vector3(crankX + R, crankY, diskZ + 0.16) }
+  ];
+
+  const baseUpdate = update;
+  function updateWithLabels(theta) {
+    baseUpdate(theta);
+    const a = theta * Math.PI / 180;
+    const ax = crankX + Math.cos(a) * R;
+    const ay = crankY + Math.sin(a) * R;
+
+    const dy = ay - cylY;
+    const dx = Math.sqrt(Math.max(0, L * L - dy * dy));
+    const bx = ax + dx;
+
+    labels[2].pos.set(ax, ay, rodZ);
+    labels[3].pos.set((ax + bx) / 2, (ay + cylY) / 2, rodZ);
+    labels[4].pos.set(bx, cylY, rodZ);
+    labels[6].pos.set(ax, ay, diskZ + 0.16);
+  }
+
+  updateWithLabels(0);
+  return { group: g, update: updateWithLabels, labels };
+}
+
+/* ======================= КУЛАЧОК (сильно сплющенный каплевидный профиль) ======================= */
+function buildCam() {
+  const g = new THREE.Group();
+
+  const camX = 0;
+  const camY = 1.55;
+  const camDepth = 0.36;
+
+  // основание и стойка
+  const base = box(4.2, 0.2, 1.8, matDark);
+  base.position.y = -0.1;
+  g.add(base);
+
+  const stand = box(0.28, camY, 0.28, matDark);
+  stand.position.set(camX, camY / 2, 0);
+  g.add(stand);
+
+  // --- сильно сплющенный каплевидный профиль ---
+  function camRadiusAt(angleRad) {
+    const rBase = 0.48;   // низ — заметно уже
+    const rTip  = 1.08;   // верх — вытянутый носик
+    const k = 0.5 + 0.5 * Math.sin(angleRad); // 0..1, максимум вверху
+    return rBase + (rTip - rBase) * Math.pow(k, 2.4);
+  }
+
+  function makeCamShape() {
+    const shape = new THREE.Shape();
+    const pts = [];
+    const N = 120;
+    for (let i = 0; i < N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const r = camRadiusAt(a);
+      pts.push(new THREE.Vector2(Math.cos(a) * r, Math.sin(a) * r));
+    }
+    shape.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length; i++) shape.lineTo(pts[i].x, pts[i].y);
+    shape.closePath();
+    return shape;
+  }
+
+  const camGroup = new THREE.Group();
+  camGroup.position.set(camX, camY, 0);
+
+  const camGeo = new THREE.ExtrudeGeometry(makeCamShape(), {
+    depth: camDepth,
+    bevelEnabled: true,
+    bevelThickness: 0.025,
+    bevelSize: 0.025,
+    bevelSegments: 2
+  });
+  camGeo.translate(0, 0, -camDepth / 2);
+  const camMesh = new THREE.Mesh(camGeo, matAccent);
+  camGroup.add(camMesh);
+
+  // ступица кулачка
+  const hub = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.19, 0.19, camDepth + 0.14, 24),
+    matDark
+  );
+  hub.rotation.x = Math.PI / 2;
+  camGroup.add(hub);
+
+  g.add(camGroup);
+
+  // --- толкатель с роликом ---
+  const follower = new THREE.Group();
+
+  // ролик в плоскости XY, ось вращения Z
+  const rollerPivot = new THREE.Group();
+  const roller = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.22, 0.22, 0.3, 32),
+    matOrange
+  );
+  roller.rotation.x = Math.PI / 2;
+  rollerPivot.add(roller);
+  follower.add(rollerPivot);
+
+  // вилка
+  const forkGeo = new THREE.BoxGeometry(0.1, 0.42, 0.34);
+  const forkL = new THREE.Mesh(forkGeo, matMetal);
+  forkL.position.set(-0.21, 0.18, 0);
+  follower.add(forkL);
+
+  const forkR = new THREE.Mesh(forkGeo, matMetal);
+  forkR.position.set(0.21, 0.18, 0);
+  follower.add(forkR);
+
+  const forkTop = box(0.52, 0.1, 0.34, matMetal);
+  forkTop.position.set(0, 0.44, 0);
+  follower.add(forkTop);
+
+  // шток
+  const stem = box(0.16, 1.25, 0.16, matOrange);
+  stem.position.set(0, 0.44 + 0.08 + 0.625, 0);
+  follower.add(stem);
+
+  g.add(follower);
+
+  // направляющая втулка и пружина
+  const guide = box(0.42, 0.16, 0.42, matDark);
+  g.add(guide);
+
+  const spring = new THREE.Mesh(
+    new THREE.TorusGeometry(0.13, 0.03, 8, 20),
+    matMetal
+  );
+  spring.rotation.x = Math.PI / 2;
+  g.add(spring);
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+
+    camGroup.rotation.z = -a;
+
+    const localAngle = Math.PI / 2 + a;
+    const r = camRadiusAt(localAngle);
+    const rRoller = 0.22;
+
+    const rollerY = camY + r + rRoller;
+    follower.position.set(camX, rollerY, 0);
+
+    rollerPivot.rotation.z = a * 1.6;
+
+    const stemTop = rollerY + 0.44 + 1.25;
+    guide.position.set(camX, stemTop - 0.25, 0);
+    spring.position.set(camX, stemTop + 0.05, 0);
+  }
+
+  update(0);
+  return { group: g, update };
+}
+
+/* ======================= ЦИЛИНДРИЧЕСКАЯ (цифры на зубьях) ======================= */
+function makeNumberSprite(num, size = 0.22, color = '#0f1115', bg = '#cfe3ff') {
+  const canvas = document.createElement('canvas');
+  canvas.width = 128;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+
+  // уменьшенный радиус кружка (было 58)
+  const R = 36;
+  ctx.fillStyle = bg;
+  ctx.beginPath();
+  ctx.arc(64, 64, R, 0, Math.PI * 2);
+  ctx.fill();
+
+  // цифра чуть меньше, чтобы влезла в уменьшенный кружок
+  ctx.fillStyle = color;
+  ctx.font = 'bold 44px system-ui, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(String(num), 64, 66);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+  const mat = new THREE.SpriteMaterial({ map: tex, depthTest: false, transparent: true });
+  const sprite = new THREE.Sprite(mat);
+  sprite.scale.set(size, size, 1);
+  return sprite;
+}
+
+function buildSpur() {
+  const g = new THREE.Group();
+
+  const z1 = 12, z2 = 20;
+  const m = 0.16;
+  const r1 = (m * z1) / 2;
+  const r2 = (m * z2) / 2;
+  const addendum = m * 0.95;
+  const dedendum = m * 1.05;
+  const thickness = 0.34;
+
+  // трапециевидный зуб (в плоскости XY)
+  function makeToothShape(baseW, tipW, h) {
+    const s = new THREE.Shape();
+    s.moveTo(-baseW / 2, 0);
+    s.lineTo(baseW / 2, 0);
+    s.lineTo(tipW / 2, h);
+    s.lineTo(-tipW / 2, h);
+    s.closePath();
+    return s;
+  }
+
+  function makeGearBody(r, teeth, mat, numColor, numBg) {
+    const gear = new THREE.Group();
+
+    // тело колеса (по радиусу впадин)
+    const rootR = r - dedendum;
+    const body = new THREE.Mesh(
+      new THREE.CylinderGeometry(rootR, rootR, thickness, 56),
+      mat
+    );
+    body.rotation.x = Math.PI / 2;
+    gear.add(body);
+
+    // зубья-трапеции
+    const baseW = m * 1.6;     // ширина у основания
+    const tipW = m * 1;      // ширина у вершины
+    const toothH = addendum + dedendum;
+    const toothShape = makeToothShape(baseW, tipW, toothH);
+    const toothGeo = new THREE.ExtrudeGeometry(toothShape, {
+      depth: thickness,
+      bevelEnabled: false
+    });
+    toothGeo.translate(0, 0, -thickness / 2);
+
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * Math.PI * 2;
+      const t = new THREE.Mesh(toothGeo, mat);
+      // зуб растёт от корня (rootR) наружу
+      t.position.set(Math.cos(a) * rootR, Math.sin(a) * rootR, 0);
+      t.rotation.z = a - Math.PI / 2;
+      gear.add(t);
+    }
+
+    // ступица
+    const hub = new THREE.Mesh(
+      new THREE.CylinderGeometry(r * 0.2, r * 0.2, thickness * 1.4, 20),
+      matDark
+    );
+    hub.rotation.x = Math.PI / 2;
+    gear.add(hub);
+
+    // цифры на зубьях
+    const toothR = rootR + toothH * 0.65;
+    for (let i = 0; i < teeth; i++) {
+      const a = (i / teeth) * Math.PI * 2;
+      const sp = makeNumberSprite(i + 1, 0.18, numColor, numBg);
+      sp.position.set(Math.cos(a) * toothR, Math.sin(a) * toothR, thickness / 2 + 0.06);
+      gear.add(sp);
+    }
+
+    return gear;
+  }
+
+  const gear1 = makeGearBody(r1, z1, matAccent, '#0f1115', '#cfe3ff');
+  const gear2 = makeGearBody(r2, z2, matOrange, '#0f1115', '#ffe3b0');
+
+  const centerDist = r1 + r2;
+  gear1.position.set(-r1, 1.5, 0);
+  gear2.position.set(-r1 + centerDist, 1.5, 0);
+
+  // фаза: зуб 1 во впадину
+  const phase2 = Math.PI / z2;
+  gear2.rotation.z = phase2;
+
+  g.add(gear1, gear2);
+
+  const base = box(7, .2, 2, matDark); base.position.y = -.1; g.add(base);
+
+  const post1 = box(0.2, 1.5, 0.2, matDark);
+  post1.position.set(-r1, 0.75, -0.3); g.add(post1);
+
+  const post2 = box(0.2, 1.5, 0.2, matDark);
+  post2.position.set(-r1 + centerDist, 0.75, -0.3); g.add(post2);
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+    gear1.rotation.z = a;
+    gear2.rotation.z = phase2 - a * z1 / z2;
+  }
+
+  update(0);
+  return { group: g, update };
+}
+
+/* ======================= КОНИЧЕСКАЯ ======================= */
+function buildBevel() {
+  const g = new THREE.Group();
+  const base = box(5, .2, 3, matDark); base.position.y = -.1; g.add(base);
+  const r = 1.1;
+  const g1 = makeGear(r, 14, .35, matAccent);
+  g1.position.set(-1.2, 1.5, 0);
+  g.add(g1);
+  const g2 = makeGear(r, 14, .35, matOrange);
+  g2.rotation.y = Math.PI / 2;
+  g2.position.set(0, 1.5, 1.2);
+  g.add(g2);
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+    g1.rotation.z = a;
+    g2.rotation.x = a;
+  }
+  update(0);
+  return { group: g, update };
+}
+
+/* ======================= ЧЕРВЯЧНАЯ ПЕРЕДАЧА (объёмная резьба + впадины) ======================= */
+function buildWorm() {
+  const g = new THREE.Group();
+
+  const wormR = 0.30;
+  const wormLen = 3.0;
+  const wormY = 2.05;
+  // Ось червяка проходит над серединой колеса, а не смещена вперёд.
+  const wormZ = 0.0;
+
+  const wheelR = 1.12;        // радиус по впадинам
+  const addendum = 0.22;      // высота зуба
+  const wheelTeeth = 26;
+  // Число витков подобрано так, чтобы осевой шаг червяка совпал
+  // с окружным шагом зубьев колеса.
+  const wormTurns = Math.max(1, Math.round(
+    wormLen / ((Math.PI * 2 * wheelR) / wheelTeeth)
+  ));
+  const wormPitch = wormLen / wormTurns;
+  const wheelThickness = 0.36;
+  const wheelX = 0;
+  const wheelY = wormY - wormR - wheelR + 0.06; // верх зубьев входит в витки
+  const wheelZ = 0.0;
+
+  // основание
+  const base = box(6.5, 0.2, 3.0, matDark);
+  base.position.y = -0.1;
+  g.add(base);
+
+  // стойки под червяк
+  const postL = box(0.22, wormY, 0.22, matDark);
+  postL.position.set(-wormLen / 2 - 0.3, wormY / 2, wormZ);
+  g.add(postL);
+
+  const postR = box(0.22, wormY, 0.22, matDark);
+  postR.position.set(wormLen / 2 + 0.3, wormY / 2, wormZ);
+  g.add(postR);
+
+  // опора колеса
+  const wheelPost = box(0.24, wheelY, 0.24, matDark);
+  wheelPost.position.set(wheelX, wheelY / 2, wheelZ - 0.35);
+  g.add(wheelPost);
+
+  // --- ЧЕРВЯК: вал + объёмные витки (наклонные диски) + гладкие концы ---
+  const wormGroup = new THREE.Group();
+  wormGroup.position.set(0, wormY, wormZ);
+
+  const shaft = cyl(wormR * 0.65, wormLen + 0.8, matDark, 24);
+  shaft.rotation.z = Math.PI / 2;
+  wormGroup.add(shaft);
+
+  // гладкие концевые втулки (как на референсе)
+  const collarL = cyl(wormR * 1.05, 0.35, matMetal, 24);
+  collarL.rotation.z = Math.PI / 2;
+  collarL.position.x = -wormLen / 2 - 0.1;
+  wormGroup.add(collarL);
+
+  const collarR = cyl(wormR * 1.05, 0.35, matMetal, 24);
+  collarR.rotation.z = Math.PI / 2;
+  collarR.position.x = wormLen / 2 + 0.1;
+  wormGroup.add(collarR);
+
+  // Метка на втулке: по ней видно, что червяк действительно вращается вокруг оси.
+  const rotationMark = box(0.09, 0.10, 0.07, matDark);
+  rotationMark.position.set(wormLen / 2 + 0.1, 0, wormR * 1.05 + 0.02);
+  wormGroup.add(rotationMark);
+
+  // Объёмный виток с трапециевидным профилем: у него есть плоская вершина
+  // и боковые рёбра, поэтому вращение спирали хорошо видно.
+  const turns = wormTurns;
+  const threadMat = matAccent;
+  const threadRootR = wormR * 0.68;
+  const threadCrestR = wormR * 0.98;
+  const rootHalf = wormPitch * 0.32;
+  const crestHalf = wormPitch * 0.14;
+  const profile = [
+    [-rootHalf, threadRootR],
+    [-crestHalf, threadCrestR],
+    [crestHalf, threadCrestR],
+    [rootHalf, threadRootR],
+  ];
+
+  const helixSamples = turns * 64;
+  const threadPositions = [];
+  const threadIndices = [];
+  for (let i = 0; i <= helixSamples; i++) {
+    const t = i / helixSamples;
+    const x0 = -wormLen / 2 + t * wormLen;
+    const a = t * turns * Math.PI * 2;
+    for (const [dx, radius] of profile) {
+      threadPositions.push(
+        x0 + dx,
+        Math.cos(a) * radius,
+        Math.sin(a) * radius
+      );
+    }
+  }
+  for (let i = 1; i <= helixSamples; i++) {
+    const prev = (i - 1) * 4;
+    const curr = i * 4;
+    for (let k = 0; k < 4; k++) {
+      const kn = (k + 1) % 4;
+      threadIndices.push(
+        prev + k, curr + k, curr + kn,
+        prev + k, curr + kn, prev + kn
+      );
+    }
+  }
+  const threadGeo = new THREE.BufferGeometry();
+  threadGeo.setAttribute('position', new THREE.Float32BufferAttribute(threadPositions, 3));
+  threadGeo.setIndex(threadIndices);
+  threadGeo.computeVertexNormals();
+  const threadMaterial = threadMat.clone();
+  threadMaterial.side = THREE.DoubleSide;
+  // Плоские грани делают винтовую резьбу читаемой при вращении.
+  threadMaterial.flatShading = true;
+  wormGroup.add(new THREE.Mesh(threadGeo, threadMaterial));
+
+  g.add(wormGroup);
+
+  // --- ЧЕРВЯЧНОЕ КОЛЕСО: диск + трапециевидные зубья с впадинами ---
+  const wheelGroup = new THREE.Group();
+  wheelGroup.position.set(wheelX, wheelY, wheelZ);
+
+  // тело колеса (диск)
+  const body = new THREE.Mesh(
+    new THREE.CylinderGeometry(wheelR * 0.82, wheelR * 0.82, wheelThickness, 48),
+    matOrange
+  );
+  body.rotation.x = Math.PI / 2;
+  wheelGroup.add(body);
+
+  // ступица
+  const hub = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.28, 0.28, wheelThickness + 0.3, 24),
+    matDark
+  );
+  hub.rotation.x = Math.PI / 2;
+  wheelGroup.add(hub);
+
+  // зубья (трапеция), скрученные по винтовой линии: винтовая передача
+  // работает именно за счёт наклона зубьев, а не прямых радиальных выступов.
+  const rootR = wheelR * 0.82;
+  const tipR = rootR + addendum;
+  const toothShape = new THREE.Shape();
+  toothShape.moveTo(rootR, -0.06);
+  toothShape.lineTo(tipR, -0.035);
+  toothShape.lineTo(tipR, 0.035);
+  toothShape.lineTo(rootR, 0.06);
+  toothShape.closePath();
+
+  const toothGeo = new THREE.ExtrudeGeometry(toothShape, {
+    depth: wheelThickness,
+    bevelEnabled: true,
+    bevelThickness: 0.012,
+    bevelSize: 0.012,
+    bevelSegments: 2,
+  });
+  toothGeo.translate(0, 0, -wheelThickness / 2);
+
+  // Закручиваем профиль вдоль оси колеса (Z), как у косозубого червячного колеса.
+  const helixRate = 1.0;
+  const toothPositions = toothGeo.attributes.position;
+  for (let i = 0; i < toothPositions.count; i++) {
+    const x = toothPositions.getX(i);
+    const y = toothPositions.getY(i);
+    const z = toothPositions.getZ(i);
+    const twist = z * helixRate;
+    const cos = Math.cos(twist);
+    const sin = Math.sin(twist);
+    toothPositions.setXY(i, x * cos - y * sin, x * sin + y * cos);
+  }
+  toothPositions.needsUpdate = true;
+  toothGeo.computeVertexNormals();
+
+  for (let i = 0; i < wheelTeeth; i++) {
+    const a = (i / wheelTeeth) * Math.PI * 2;
+    const tooth = new THREE.Mesh(toothGeo, matOrange);
+    tooth.rotation.z = a;
+    wheelGroup.add(tooth);
+  }
+
+  g.add(wheelGroup);
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+    wormGroup.rotation.x = a;
+    // Однозаходный червяк: за один оборот колесо поворачивается на один зуб.
+    // Верх колеса идёт в ту же сторону, что и виток в точке контакта.
+    wheelGroup.rotation.z = a / wheelTeeth;
+  }
+
+  update(0);
+  return { group: g, update };
+}
+
+/* ======================= РЕЕЧНАЯ ПЕРЕДАЧА (рейка слева, едет вправо без прыжков, колесо против часовой) ======================= */
+function buildRack() {
+  const g = new THREE.Group();
+
+  const gearR = 1.0;
+  const gearTeeth = 14;
+  const gearThickness = 0.34;
+
+  const circularPitch = (2 * Math.PI * gearR) / gearTeeth; // ~0.449
+  const toothW = circularPitch * 0.48;
+  const toothH = 0.22;
+
+  const rackLen = 5.2;
+  const rackY = 0.85;
+  const gearX = 1.3;
+  const gearY = rackY + 0.28 + toothH + gearR * 0.92;
+
+  // основание
+  const base = box(7.0, 0.2, 2.0, matDark);
+  base.position.y = -0.1;
+  g.add(base);
+
+  // опора колеса
+  const post = box(0.26, gearY, 0.26, matDark);
+  post.position.set(gearX, gearY / 2, -0.35);
+  g.add(post);
+
+  // --- колесо ---
+  const gearGroup = new THREE.Group();
+  gearGroup.position.set(gearX, gearY, 0);
+  gearGroup.add(makeGear(gearR, gearTeeth, gearThickness, matAccent));
+
+  const hub = cyl(0.22, gearThickness + 0.25, matDark, 20);
+  hub.rotation.x = Math.PI / 2;
+  gearGroup.add(hub);
+  g.add(gearGroup);
+
+  // --- рейка слева, правый край заходит под колесо ---
+  const rackRightEdge = gearX - gearR * 0.75; // под левой частью колеса
+  const rackStartX = rackRightEdge - rackLen;
+  const rack = new THREE.Group();
+  rack.position.set(rackStartX, rackY, 0);
+
+  const bar = box(rackLen, 0.28, gearThickness, matOrange);
+  bar.position.set(rackLen / 2, 0.14, 0);
+  rack.add(bar);
+
+  const n = Math.floor(rackLen / circularPitch);
+  for (let i = 0; i < n; i++) {
+    const tooth = box(toothW, toothH, gearThickness, matOrange);
+    tooth.position.set(circularPitch * 0.5 + i * circularPitch, 0.28 + toothH / 2, 0);
+    rack.add(tooth);
+  }
+  g.add(rack);
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+    // колесо против часовой, рейка едет вправо
+    gearGroup.rotation.z = a;
+    const s = gearR * a; // линейный ход без модуля
+    rack.position.x = rackStartX + s;
+  }
+
+  update(0);
+  return { group: g, update };
+}
+
+/* ======================= МАЛЬТИЙСКИЙ МЕХАНИЗМ (4 паза, вогнутые дуги блокировки, цевка на кривошипе) ======================= */
+function buildMaltese() {
+  const g = new THREE.Group();
+
+  const base = box(6.5, 0.2, 2.6, matDark);
+  base.position.y = -0.1;
+  g.add(base);
+
+  // Четырёхпазовый женевский механизм: на фото именно такой.
+  const slots = 4;
+  const centerDist = 1.7;
+  const crankR = centerDist * Math.sin(Math.PI / slots); // радиус цевки
+  const wheelR = centerDist * Math.cos(Math.PI / slots); // наружный радиус креста
+  const slotWidth = 0.30;
+  const slotInner = 0.36;
+  const pinR = 0.10;
+  const backR = Math.max(crankR, wheelR) + 0.18;
+  const step = Math.PI * 2 / slots;
+  const alpha0 = Math.PI / 2 - Math.PI / slots; // половина угла зацепления
+
+  const driverX = -centerDist / 2;
+  const driverY = 1.55;
+  const crossX = centerDist / 2;
+  const crossY = 1.55;
+
+  // --- Ведомое колесо: радиальные пазы + вогнутые дуги блокировки ---
+  const wheelShape = new THREE.Shape();
+
+  const slotCorners = (theta) => {
+    const dx = Math.cos(theta);
+    const dy = Math.sin(theta);
+    const px = -dy;
+    const py = dx;
+    const half = slotWidth / 2;
+    return {
+      cwOuter: new THREE.Vector2(dx * wheelR - px * half, dy * wheelR - py * half),
+      ccwOuter: new THREE.Vector2(dx * wheelR + px * half, dy * wheelR + py * half),
+      cwInner: new THREE.Vector2(dx * slotInner - px * half, dy * slotInner - py * half),
+      ccwInner: new THREE.Vector2(dx * slotInner + px * half, dy * slotInner + py * half),
+      theta,
+    };
+  };
+
+  let lockR = 0;
+  for (let i = 0; i < slots; i++) {
+    const current = slotCorners(i * step);
+    if (i === 0) {
+      wheelShape.moveTo(current.cwOuter.x, current.cwOuter.y);
+    }
+    wheelShape.lineTo(current.cwInner.x, current.cwInner.y);
+    wheelShape.lineTo(current.ccwInner.x, current.ccwInner.y);
+    wheelShape.lineTo(current.ccwOuter.x, current.ccwOuter.y);
+
+    const next = slotCorners((i + 1) * step);
+    const mid = i * step + step / 2;
+    const cx = Math.cos(mid) * centerDist;
+    const cy = Math.sin(mid) * centerDist;
+    const radius = current.ccwOuter.distanceTo(new THREE.Vector2(cx, cy));
+    if (i === 0) {
+      lockR = radius;
+    }
+
+    const startAngle = Math.atan2(current.ccwOuter.y - cy, current.ccwOuter.x - cx);
+    const endAngle = Math.atan2(next.cwOuter.y - cy, next.cwOuter.x - cx);
+    let sweep = endAngle - startAngle;
+    while (sweep > Math.PI) sweep -= Math.PI * 2;
+    while (sweep < -Math.PI) sweep += Math.PI * 2;
+
+    const arcSegments = 18;
+    for (let n = 1; n <= arcSegments; n++) {
+      const angle = startAngle + sweep * (n / arcSegments);
+      wheelShape.lineTo(cx + Math.cos(angle) * radius, cy + Math.sin(angle) * radius);
+    }
+  }
+  wheelShape.closePath();
+
+  const wheelGeo = new THREE.ExtrudeGeometry(wheelShape, {
+    depth: 0.24,
+    bevelEnabled: true,
+    bevelThickness: 0.02,
+    bevelSize: 0.02,
+    bevelSegments: 2,
+  });
+  wheelGeo.translate(0, 0, -0.12);
+
+  const cross = new THREE.Group();
+  cross.position.set(crossX, crossY, 0);
+
+  // Задний диск-носитель креста: больше самого креста, вращается вместе с ним.
+  const crossBack = new THREE.Mesh(
+    new THREE.CylinderGeometry(backR, backR, 0.18, 48),
+    matMetal
+  );
+  crossBack.rotation.x = Math.PI / 2;
+  crossBack.position.z = -0.23;
+  cross.add(crossBack);
+
+  cross.add(new THREE.Mesh(wheelGeo, matOrange));
+
+  const crossHub = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.3, 0.34, 32),
+    matDark
+  );
+  crossHub.rotation.x = Math.PI / 2;
+  cross.add(crossHub);
+
+  // --- Ведущий диск: ступица в центре, цевка на радиусе crankR ---
+  const driver = new THREE.Group();
+  driver.position.set(driverX, driverY, 0);
+
+  // Задний диск-носитель ведущего узла: на нём крепятся полукруг, ступица и цевка.
+  const driverBack = new THREE.Mesh(
+    new THREE.CylinderGeometry(backR, backR, 0.18, 48),
+    matMetal
+  );
+  driverBack.rotation.x = Math.PI / 2;
+  driverBack.position.z = -0.23;
+  driver.add(driverBack);
+
+  // Круговой диск радиуса блокировки; справа вырезана дуга под лепестки креста.
+  const driverShape = new THREE.Shape();
+  const cutR = wheelR;
+  const cutX = (centerDist * centerDist + lockR * lockR - cutR * cutR) / (2 * centerDist);
+  const cutY = Math.sqrt(Math.max(0, lockR * lockR - cutX * cutX));
+
+  if (cutY > 0.001) {
+    const topAngle = Math.atan2(cutY, cutX);
+    const bottomAngle = Math.PI * 2 - topAngle;
+
+    driverShape.moveTo(cutX, cutY);
+    const outerSegments = 36;
+    for (let n = 1; n <= outerSegments; n++) {
+      const angle = topAngle + (bottomAngle - topAngle) * (n / outerSegments);
+      driverShape.lineTo(Math.cos(angle) * lockR, Math.sin(angle) * lockR);
+    }
+
+    const bottomCutAngle = Math.atan2(-cutY, cutX - centerDist);
+    const topCutAngle = Math.atan2(cutY, cutX - centerDist);
+    const cutEnd = topCutAngle - Math.PI * 2;
+    const cutSegments = 16;
+    for (let n = 1; n <= cutSegments; n++) {
+      const angle = bottomCutAngle + (cutEnd - bottomCutAngle) * (n / cutSegments);
+      driverShape.lineTo(centerDist + Math.cos(angle) * cutR, Math.sin(angle) * cutR);
+    }
+  } else {
+    driverShape.absarc(0, 0, lockR, 0, Math.PI * 2, false);
+  }
+  driverShape.closePath();
+
+  const driverGeo = new THREE.ExtrudeGeometry(driverShape, {
+    depth: 0.26,
+    bevelEnabled: true,
+    bevelThickness: 0.02,
+    bevelSize: 0.02,
+    bevelSegments: 2,
+  });
+  driverGeo.translate(0, 0, -0.13);
+  driver.add(new THREE.Mesh(driverGeo, matAccent));
+
+  const hub = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.3, 0.3, 0.34, 32),
+    matDark
+  );
+  hub.rotation.x = Math.PI / 2;
+  hub.position.set(0, 0, 0.04);
+  driver.add(hub);
+
+  // Цевка на окружности кривошипа; её ось совпадает с осью паза в момент зацепления.
+  // Держится за задний диск-носитель; отдельный рычаг, пересекавший крест, убран.
+  const pin = new THREE.Mesh(
+    new THREE.CylinderGeometry(pinR, pinR, 0.56, 20),
+    matOrange
+  );
+  pin.rotation.x = Math.PI / 2;
+  pin.position.set(crankR, 0, 0.08);
+  driver.add(pin);
+
+  g.add(cross);
+  g.add(driver);
+
+  // Стойка под крест — в его центре, не под пазом.
+  const post = box(0.2, crossY, 0.2, matDark);
+  post.position.set(crossX, crossY / 2, -0.25);
+  g.add(post);
+
+  // --- Кинематика: пауза + точный угол колеса по положению цевки в пазе ---
+  let previousTheta = null;
+  let fullCycles = 0;
+
+  function update(theta) {
+    if (previousTheta !== null) {
+      if (theta < previousTheta - 180) fullCycles += 1;
+      else if (theta > previousTheta + 180) fullCycles -= 1;
+    }
+    previousTheta = theta;
+
+    const a = theta * Math.PI / 180 + fullCycles * Math.PI * 2;
+    driver.rotation.z = -a;
+
+    const fullTurn = Math.PI * 2;
+    const index = Math.floor((a + alpha0) / fullTurn);
+    const local = a - index * fullTurn;
+    let wheelAngle;
+
+    if (Math.abs(local) <= alpha0) {
+      const pinX = crankR * Math.cos(-a);
+      const pinY = crankR * Math.sin(-a);
+      let pinAngle = Math.atan2(pinY, pinX - centerDist) - Math.PI;
+      while (pinAngle > Math.PI) pinAngle -= fullTurn;
+      while (pinAngle < -Math.PI) pinAngle += fullTurn;
+      wheelAngle = index * step + pinAngle;
+    } else {
+      wheelAngle = index * step + step / 2;
+    }
+
+    cross.rotation.z = wheelAngle;
+  }
+
+  update(0);
+  return { group: g, update };
+}
+/* ======================= РЕМЕННАЯ ПЕРЕДАЧА (метки, мелкие шарики, одинаковое вращение) ======================= */
+function buildBelt() {
+  const g = new THREE.Group();
+  const base = box(7, .2, 2, matDark); base.position.y = -.1; g.add(base);
+
+  const r1 = 0.8, r2 = 1.3, d = 4.0;
+  const p1x = -2, p2x = -2 + d, y = 1.5;
+
+  // --- шкив 1 (малый, синий) ---
+  const p1 = new THREE.Group(); p1.position.set(p1x, y, 0);
+  const w1 = cyl(r1, .3, matAccent, 32); w1.rotation.x = Math.PI / 2; p1.add(w1);
+
+  // крест-метки (4 радиальные полоски)
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const m = box(0.07, r1 * 1.5, 0.02, matDark);
+    m.position.set(Math.cos(a) * r1 * 0.35, Math.sin(a) * r1 * 0.35, 0.16);
+    m.rotation.z = a;
+    p1.add(m);
+  }
+  g.add(p1);
+
+  // --- шкив 2 (большой, оранжевый) ---
+  const p2 = new THREE.Group(); p2.position.set(p2x, y, 0);
+  const w2 = cyl(r2, .3, matOrange, 32); w2.rotation.x = Math.PI / 2; p2.add(w2);
+
+  // обычный крест (4 радиальные полоски, без звезды)
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const m = box(0.07, r2 * 1.5, 0.02, matDark);
+    m.position.set(Math.cos(a) * r2 * 0.35, Math.sin(a) * r2 * 0.35, 0.16);
+    m.rotation.z = a;
+    p2.add(m);
+  }
+  g.add(p2);
+
+  // --- плоский ремень ---
+  // Небольшой зазор, чтобы труба/лента не врезались в тело шкива.
+  const beltRadiusOffset = 0.04;
+  const curve = beltCurve(
+    new THREE.Vector2(p1x, y), r1 + beltRadiusOffset,
+    new THREE.Vector2(p2x, y), r2 + beltRadiusOffset
+  );
+  const beltLength = curve.getLength();
+  const pts = curve.getPoints(120);
+
+  const belt = new THREE.Group();
+  const edge1 = [], edge2 = [];
+  pts.forEach(p => {
+    edge1.push(new THREE.Vector3(p.x, p.y, 0.14));
+    edge2.push(new THREE.Vector3(p.x, p.y, -0.14));
+  });
+  const tube1 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge1, true), 160, 0.03, 6, true), matBelt);
+  const tube2 = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edge2, true), 160, 0.03, 6, true), matBelt);
+  belt.add(tube1, tube2);
+
+  // полоса между рёбрами
+  const planeGeo = new THREE.BufferGeometry();
+  const positions = [];
+  for (let i = 0; i < pts.length - 1; i++) {
+    const a = pts[i], b = pts[i + 1];
+    positions.push(a.x, a.y, 0.14, b.x, b.y, 0.14, a.x, a.y, -0.14);
+    positions.push(b.x, b.y, 0.14, b.x, b.y, -0.14, a.x, a.y, -0.14);
+  }
+  planeGeo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+  planeGeo.computeVertexNormals();
+  const ribbon = new THREE.Mesh(
+    planeGeo,
+    new THREE.MeshStandardMaterial({ color: 0xd8dee9, side: THREE.DoubleSide, roughness: .6 })
+  );
+  belt.add(ribbon);
+  g.add(belt);
+
+  // --- шарики-маркеры в 2 раза меньше ---
+  const markersGroup = new THREE.Group();
+  const markerCount = 14;
+  const markerGeo = new THREE.SphereGeometry(0.035, 8, 8); // было 0.07 → теперь 0.035
+  const markerMat = new THREE.MeshStandardMaterial({
+    color: 0x4da3ff,
+    emissive: 0x4da3ff,
+    emissiveIntensity: .35,
+    roughness: .4
+  });
+  for (let i = 0; i < markerCount; i++) {
+    markersGroup.add(new THREE.Mesh(markerGeo, markerMat));
+  }
+  g.add(markersGroup);
+
+  function updateMarkers(u) {
+    for (let i = 0; i < markerCount; i++) {
+      const t = ((i / markerCount) + u) % 1;
+      const p = curve.getPointAt(t);
+      markersGroup.children[i].position.copy(p);
+      // Шарики должны быть видны на лицевой стороне ремня, а не прятаться за лентой.
+      markersGroup.children[i].position.z = 0.16;
+    }
+  }
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+    // оба шкива вращаются в одну сторону (открытая передача)
+    p1.rotation.z = a;
+    p2.rotation.z = a * r1 / r2;
+    // Кривая обхода идёт по часовой стрелке, шкивы — против; знак минус
+    // синхронизирует сигнальные шарики с поверхностью ремня.
+    updateMarkers(-a * r1 / beltLength);
+  }
+
+  update(0);
+  return { group: g, update };
+}
+
+/* ======================= ЦЕПНАЯ ПЕРЕДАЧА (плоская цепь, метки на звёздочках) ======================= */
+function buildChain() {
+  const g = new THREE.Group();
+  const base = box(7, .2, 2, matDark); base.position.y = -.1; g.add(base);
+
+  const r1 = 0.7, r2 = 1.1, d = 4.0;
+  const p1x = -2, p2x = -2 + d, y = 1.5;
+
+  // Цепь идёт по окружности вершин зубьев: звёздочки и контур цепи
+  // используют один и тот же радиус, поэтому зубья входят в звенья.
+  const chainRadiusOffset = 0.04;
+  const sprocketR1 = r1 + chainRadiusOffset;
+  const sprocketR2 = r2 + chainRadiusOffset;
+
+  // --- звёздочки ---
+  const p1 = new THREE.Group(); p1.position.set(p1x, y, 0);
+  const s1 = makeChainSprocket(sprocketR1, 13, matAccent); p1.add(s1);
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const m = box(0.06, sprocketR1 * 1.15, 0.02, matDark);
+    m.position.set(Math.cos(a) * sprocketR1 * 0.34, Math.sin(a) * sprocketR1 * 0.34, 0.06);
+    m.rotation.z = a;
+    p1.add(m);
+  }
+  g.add(p1);
+
+  const p2 = new THREE.Group(); p2.position.set(p2x, y, 0);
+  const s2 = makeChainSprocket(sprocketR2, 20, matOrange); p2.add(s2);
+  // Тот же рисунок, что у синей звёздочки: четыре радиальные спицы.
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2;
+    const m = box(0.06, sprocketR2 * 1.15, 0.02, matDark);
+    m.position.set(Math.cos(a) * sprocketR2 * 0.34, Math.sin(a) * sprocketR2 * 0.34, 0.06);
+    m.rotation.z = a;
+    p2.add(m);
+  }
+  g.add(p2);
+
+  // --- цепь: отдельные звенья с двумя боковыми пластинами и пальцами ---
+  const curve = beltCurve(
+    new THREE.Vector2(p1x, y), sprocketR1,
+    new THREE.Vector2(p2x, y), sprocketR2
+  );
+  const chainLength = curve.getLength();
+
+  // Шаг звена: 0.20, звеньев больше и они короче.
+  const targetPitch = 0.20;
+  const linkCount = Math.max(48, Math.round(chainLength / targetPitch));
+  const pitch = chainLength / linkCount;
+
+  // Геометрия пластины: компактнее.
+  const plateLength = pitch * 0.76;
+  const plateHeight = 0.08;
+  const plateWaist = 0.045;
+  const chainHalfW = 0.06;
+  const plateThickness = 0.025;
+
+  // Боковая пластина: широкая у пальцев, узкая в середине — как у велосипедной цепи.
+  const plateShape = new THREE.Shape();
+  plateShape.moveTo(-plateLength / 2, -plateHeight);
+  plateShape.lineTo(-plateLength * 0.24, -plateWaist);
+  plateShape.lineTo(plateLength * 0.24, -plateWaist);
+  plateShape.lineTo(plateLength / 2, -plateHeight);
+  plateShape.lineTo(plateLength / 2, plateHeight);
+  plateShape.lineTo(plateLength * 0.24, plateWaist);
+  plateShape.lineTo(-plateLength * 0.24, plateWaist);
+  plateShape.lineTo(-plateLength / 2, plateHeight);
+  plateShape.closePath();
+
+  const plateGeo = new THREE.ExtrudeGeometry(plateShape, {
+    depth: plateThickness,
+    bevelEnabled: true,
+    bevelThickness: 0.006,
+    bevelSize: 0.005,
+    bevelSegments: 1,
+  });
+  plateGeo.translate(0, 0, -plateThickness / 2);
+
+  const pinGeo = new THREE.CylinderGeometry(0.027, 0.027, chainHalfW * 2 + plateThickness * 2 + 0.08, 10);
+  const linkTemplate = new THREE.Group();
+
+  for (const side of [-1, 1]) {
+    const plate = new THREE.Mesh(plateGeo, matGreen);
+    plate.position.z = side * chainHalfW;
+    linkTemplate.add(plate);
+  }
+  for (const pinX of [-plateLength * 0.32, plateLength * 0.32]) {
+    const pin = new THREE.Mesh(pinGeo, matMetal);
+    pin.rotation.x = Math.PI / 2;
+    pin.position.x = pinX;
+    linkTemplate.add(pin);
+  }
+
+  const chain = new THREE.Group();
+  const links = [];
+  for (let i = 0; i < linkCount; i++) {
+    const link = linkTemplate.clone(true);
+    chain.add(link);
+    links.push(link);
+  }
+  g.add(chain);
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+    // открытая цепная передача: звёздочки вращаются в одну сторону
+    p1.rotation.z = a;
+    p2.rotation.z = a * r1 / r2;
+
+    // Кривая обхода идёт по часовой стрелке — звенья бегут против неё,
+    // синхронно с вращением звёздочек.
+    const travel = -a * sprocketR1 / chainLength;
+    for (let i = 0; i < linkCount; i++) {
+      const t = ((i / linkCount + travel) % 1 + 1) % 1;
+      const point = curve.getPointAt(t);
+      const tangent = curve.getTangentAt(t);
+      const link = links[i];
+      link.position.set(point.x, point.y, 0);
+      link.rotation.z = Math.atan2(tangent.y, tangent.x);
+    }
+  }
+
+  update(0);
+  return { group: g, update };
+}
+
+
+/* ======================= ВАРИАТОР CVT (подвижные полуконусы, ремень на барабане/конусах) ======================= */
+function buildVariator() {
+  const g = new THREE.Group();
+
+  const base = box(7.2, 0.2, 2.0, matDark);
+  base.position.y = -0.1;
+  g.add(base);
+
+  const shaftY = 1.55;
+  const x1 = -2.1, x2 = 2.1;
+
+  const beltHalfW = 0.12;
+  const beltFullW = beltHalfW * 2; // 0.24
+
+  // --- размеры ---
+  const drumR = 0.62;                // радиус барабана (широкий), внутреннее положение ремня
+  const drumLen = 0.16;
+
+  const coneLen = beltFullW * 0.42;   // ~0.10; сумма двух конусов < ширины ремня
+  const coneRmax = 0.95;
+  const coneRmin = drumR;
+
+  const discW = 0.08;
+
+  // --- Сборка шкива с запоминанием подвижных частей ---
+  function makePulley(mat) {
+    const p = new THREE.Group();
+
+    // барабан
+    const drum = new THREE.Mesh(
+      new THREE.CylinderGeometry(drumR, drumR, drumLen, 48),
+      matDark
+    );
+    drum.rotation.x = Math.PI / 2;
+    p.add(drum);
+
+    // левый конус (узкий к центру)
+    const coneL = new THREE.Mesh(
+      new THREE.CylinderGeometry(coneRmin, coneRmax, coneLen, 48),
+      mat
+    );
+    coneL.rotation.x = Math.PI / 2;
+    p.add(coneL);
+
+    // правый конус (узкий к центру)
+    const coneR = new THREE.Mesh(
+      new THREE.CylinderGeometry(coneRmax, coneRmin, coneLen, 48),
+      mat
+    );
+    coneR.rotation.x = Math.PI / 2;
+    p.add(coneR);
+
+    // крайние диски
+    const discL = new THREE.Mesh(
+      new THREE.CylinderGeometry(coneRmax + 0.04, coneRmax + 0.04, discW, 48),
+      matDark
+    );
+    discL.rotation.x = Math.PI / 2;
+    p.add(discL);
+
+    const discR = new THREE.Mesh(
+      new THREE.CylinderGeometry(coneRmax + 0.04, coneRmax + 0.04, discW, 48),
+      matDark
+    );
+    discR.rotation.x = Math.PI / 2;
+    p.add(discR);
+
+    // вал
+    const shaft = cyl(0.06, 2.6, matDark, 16);
+    shaft.rotation.x = Math.PI / 2;
+    p.add(shaft);
+
+    return { group: p, coneL, coneR, discL, discR };
+  }
+
+  const pul1 = makePulley(matAccent);
+  const p1 = pul1.group;
+  p1.position.set(x1, shaftY, 0);
+  g.add(p1);
+
+  const pul2 = makePulley(matOrange);
+  const p2 = pul2.group;
+  p2.position.set(x2, shaftY, 0);
+  g.add(p2);
+
+  // --- ремень ---
+  const beltMat = new THREE.MeshStandardMaterial({
+    color: 0xd8dee9, metalness: .15, roughness: .55, side: THREE.DoubleSide
+  });
+  let beltMesh = null;
+
+  function makeBeltCurve(r1, r2) {
+    const pts = [];
+    const seg = 20;
+    pts.push(new THREE.Vector3(x1, shaftY + r1, 0));
+    pts.push(new THREE.Vector3(x2, shaftY + r2, 0));
+    for (let i = 1; i <= seg; i++) {
+      const a = Math.PI / 2 - (i / seg) * Math.PI;
+      pts.push(new THREE.Vector3(x2 + Math.cos(a) * r2, shaftY + Math.sin(a) * r2, 0));
+    }
+    pts.push(new THREE.Vector3(x1, shaftY - r1, 0));
+    for (let i = 1; i <= seg; i++) {
+      const a = -Math.PI / 2 - (i / seg) * Math.PI;
+      pts.push(new THREE.Vector3(x1 + Math.cos(a) * r1, shaftY + Math.sin(a) * r1, 0));
+    }
+    return pts;
+  }
+
+  function rebuildBelt(r1, r2) {
+    if (beltMesh) {
+      g.remove(beltMesh);
+      beltMesh.geometry.dispose();
+    }
+    const curve = new THREE.CatmullRomCurve3(makeBeltCurve(r1, r2), true);
+    const p = curve.getPoints(160);
+    const positions = [];
+    for (let i = 0; i < p.length - 1; i++) {
+      const a = p[i], b = p[i + 1];
+      positions.push(
+        a.x, a.y,  beltHalfW,  b.x, b.y,  beltHalfW,  a.x, a.y, -beltHalfW,
+        b.x, b.y,  beltHalfW,  b.x, b.y, -beltHalfW,  a.x, a.y, -beltHalfW
+      );
+    }
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+    geo.computeVertexNormals();
+    beltMesh = new THREE.Mesh(geo, beltMat);
+    g.add(beltMesh);
+  }
+
+  const markerCount = 16;
+  const markerGeo = new THREE.SphereGeometry(0.04, 8, 8);
+  const markerMat = new THREE.MeshStandardMaterial({ color: 0x4da3ff, emissive: 0x4da3ff, emissiveIntensity: .4 });
+  const markers = [];
+  for (let i = 0; i < markerCount; i++) {
+    const m = new THREE.Mesh(markerGeo, markerMat);
+    g.add(m);
+    markers.push(m);
+  }
+
+  let curR1 = drumR, curR2 = drumR;
+
+  function update(theta) {
+    const a = theta * Math.PI / 180;
+    const t = (Math.sin(a) + 1) / 2; // 0..1
+
+    // радиусы ремня
+    const r1 = drumR + (coneRmax - drumR) * t;
+    const r2 = drumR + (coneRmax - drumR) * (1 - t);
+
+    // --- движение полуконусов по Z в зависимости от радиуса ---
+    // чем больше радиус, тем сильнее полуконусы сдвигаются навстречу (сжимают ремень)
+    // внутренний край конуса (узкий) находится на расстоянии gap/2 от центра шкива
+    // gap при минимальном радиусе (ремень на барабане) = beltFullW
+    // gap при максимальном радиусе (ремень на широком крае) = beltFullW (сжаты)
+    // а при промежуточном — немного больше
+    function setCones(pul, r) {
+      const k = (r - drumR) / (coneRmax - drumR); // 0..1
+      // раздвиг: при малом r — шире (полуконусы расставлены),
+      // при большом r — сжаты (ремень поднят на конусы)
+      const extraGap = (1 - k) * 0.22; // максимальное дополнительное раздвижение
+      const gap = beltFullW + extraGap;
+
+      const zInner = gap / 2;
+      pul.coneL.position.z = -zInner - coneLen / 2;
+      pul.coneR.position.z =  zInner + coneLen / 2;
+
+      // диски следуют за конусами
+      pul.discL.position.z = -zInner - coneLen - discW / 2;
+      pul.discR.position.z =  zInner + coneLen + discW / 2;
+    }
+
+    setCones(pul1, r1);
+    setCones(pul2, r2);
+
+    // вращение шкивов
+    p1.rotation.z = a;
+    p2.rotation.z = a * (r1 / r2);
+
+    if (Math.abs(r1 - curR1) > 0.006 || Math.abs(r2 - curR2) > 0.006) {
+      curR1 = r1;
+      curR2 = r2;
+      rebuildBelt(r1, r2);
+    }
+
+    const curve = new THREE.CatmullRomCurve3(makeBeltCurve(r1, r2), true);
+    for (let i = 0; i < markerCount; i++) {
+      const u = ((i / markerCount) + a / (Math.PI * 2) * 0.2) % 1;
+      markers[i].position.copy(curve.getPointAt(u));
+    }
+  }
+
+  rebuildBelt(curR1, curR2);
+  update(0);
+  return { group: g, update };
+}
+
+/* ======================= ПОДПИСИ ======================= */
+const labelsSvg = document.getElementById('labelsSvg');
+const labelsLayer = document.getElementById('labelsLayer');
+
+function updateLabels() {
+  if (!current || !current.labels) {
+    labelsSvg.innerHTML = '';
+    labelsLayer.innerHTML = '';
+    return;
+  }
+
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  const items = current.labels;
+
+  labelsSvg.innerHTML = '';
+  labelsLayer.innerHTML = '';
+
+  items.forEach((item, idx) => {
+    const v = item.pos.clone().project(camera);
+    if (v.z > 1) return;
+
+    const x = (v.x * 0.5 + 0.5) * w;
+    const y = (-v.y * 0.5 + 0.5) * h;
+
+    const offset = 40;
+    const angle = (idx / items.length) * Math.PI * 2;
+    const lx = x + Math.cos(angle) * offset;
+    const ly = y - Math.abs(Math.sin(angle)) * offset - 18;
+
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('x1', x);
+    line.setAttribute('y1', y);
+    line.setAttribute('x2', lx);
+    line.setAttribute('y2', ly);
+    line.setAttribute('class', 'label-line');
+    labelsSvg.appendChild(line);
+
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('cx', x);
+    dot.setAttribute('cy', y);
+    dot.setAttribute('r', 3);
+    dot.setAttribute('fill', '#4da3ff');
+    labelsSvg.appendChild(dot);
+
+    const div = document.createElement('div');
+    div.className = 'label';
+    div.textContent = item.text;
+    div.style.left = lx + 'px';
+    div.style.top = ly + 'px';
+    labelsLayer.appendChild(div);
+  });
+}
+
+/* ======================= UI ======================= */
+const listEl = document.getElementById('list');
+const infoEl = document.getElementById('info');
+const dialEl = document.getElementById('dial');
+const dialKnobEl = document.getElementById('dialKnob');
+const angleValEl = document.getElementById('angleVal');
+const autoBtn = document.getElementById('autoBtn');
+
+let auto = false;
+let lastT = performance.now();
+let angleDeg = 0;
+let dragging = false;
+let lastPointerAngle = 0;
+
+const normalizeAngle = (value) => ((value % 360) + 360) % 360;
+
+function renderAngle() {
+  const normalized = normalizeAngle(angleDeg);
+  const rounded = Math.round(normalized) % 360;
+  angleValEl.textContent = rounded + '°';
+  dialKnobEl.style.transform = `rotate(${angleDeg}deg)`;
+  dialEl.setAttribute('aria-valuenow', String(rounded));
+  dialEl.setAttribute('aria-valuetext', rounded + '°');
+}
+
+function stopAuto() {
+  auto = false;
+  autoBtn.classList.remove('on');
+  autoBtn.textContent = '▶ Авто';
+}
+
+function setAngle(next, stop = true) {
+  angleDeg = next;
+  if (stop) stopAuto();
+  renderAngle();
+  if (current) current.update(normalizeAngle(angleDeg));
+}
+
+function pointerAngle(event) {
+  const rect = dialEl.getBoundingClientRect();
+  const centerX = rect.left + rect.width / 2;
+  const centerY = rect.top + rect.height / 2;
+  return Math.atan2(event.clientX - centerX, -(event.clientY - centerY)) * 180 / Math.PI;
+}
+
+Object.entries(MECHANISMS).forEach(([key, m]) => {
+  const btn = document.createElement('button');
+  btn.className = 'mech-btn';
+  btn.textContent = m.title;
+  btn.dataset.key = key;
+  btn.addEventListener('click', () => select(key));
+  listEl.appendChild(btn);
+});
+
+function select(key) {
+  document.querySelectorAll('.mech-btn').forEach(b => b.classList.toggle('active', b.dataset.key === key));
+  const m = MECHANISMS[key];
+  clearCurrent();
+  current = m.build();
+  scene.add(current.group);
+  current.update(normalizeAngle(angleDeg));
+  renderAngle();
+
+  infoEl.innerHTML = `<h2>${m.title}</h2>` +
+    Object.entries(m.desc).map(([k, v]) => `<div class="row"><b>${k}:</b> ${v}</div>`).join('');
+
+  controls.target.set(0, 1.5, 0);
+  camera.position.set(0.4, 2.0, 11);
+  controls.update();
+}
+
+dialEl.addEventListener('pointerdown', (event) => {
+  if (event.button !== 0) return;
+  event.preventDefault();
+  dialEl.setPointerCapture?.(event.pointerId);
+  dragging = true;
+  lastPointerAngle = pointerAngle(event);
+  setAngle(lastPointerAngle);
+});
+
+dialEl.addEventListener('pointermove', (event) => {
+  if (!dragging) return;
+  const nextPointerAngle = pointerAngle(event);
+  let delta = nextPointerAngle - lastPointerAngle;
+  while (delta > 180) delta -= 360;
+  while (delta < -180) delta += 360;
+  lastPointerAngle = nextPointerAngle;
+  setAngle(angleDeg + delta);
+});
+
+function endDrag(event) {
+  if (!dragging) return;
+  dragging = false;
+  dialEl.releasePointerCapture?.(event.pointerId);
+}
+
+dialEl.addEventListener('pointerup', endDrag);
+dialEl.addEventListener('pointercancel', endDrag);
+dialEl.addEventListener('keydown', (event) => {
+  const step = event.shiftKey ? 15 : 5;
+  let delta = 0;
+  if (event.key === 'ArrowRight' || event.key === 'ArrowUp') delta = step;
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowDown') delta = -step;
+  if (delta === 0) return;
+  event.preventDefault();
+  setAngle(angleDeg + delta);
+});
+
+autoBtn.addEventListener('click', () => {
+  auto = !auto;
+  autoBtn.classList.toggle('on', auto);
+  autoBtn.textContent = auto ? '⏸ Пауза' : '▶ Авто';
+});
+
+/* ======================= ЦИКЛ ======================= */
+function animate(now) {
+  requestAnimationFrame(animate);
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+
+  if (auto) {
+    angleDeg += dt * 90;
+    renderAngle();
+    if (current) current.update(normalizeAngle(angleDeg));
+  }
+
+  controls.update();
+  renderer.render(scene, camera);
+  updateLabels();
+}
+requestAnimationFrame(animate);
+
+function onResize() {
+  const w = wrap.clientWidth, h = wrap.clientHeight;
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  renderer.setSize(w, h);
+}
+window.addEventListener('resize', onResize);
+
+select('crank');
+</script>
+</body>
+</html>
