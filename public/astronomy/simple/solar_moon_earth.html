@@ -127,6 +127,11 @@ const sunRadius = earthRadius * 3.5;
 const moonOrbitRadius = earthRadius * 15; 
 const sunDistance = 600; 
 
+// Земля делает один оборот за 2π / EARTH_SPIN_SPEED — это одни «сутки».
+// Луна за те же сутки сдвигается по орбите на 1/27.3 полного круга.
+const EARTH_SPIN_SPEED = 0.5;
+const MOON_ORBIT_SPEED = EARTH_SPIN_SPEED / 27.3;
+
 // ================================================================
 // 6. СОЛНЦЕ И СВЕТ
 // ================================================================
@@ -312,13 +317,11 @@ function animate() {
   const dt = clock.getDelta();
   const time = clock.getElapsedTime();
 
-  spinGroup.rotation.y += dt * 0.5;
+  spinGroup.rotation.y += dt * EARTH_SPIN_SPEED;
   
-  moon.position.x = Math.cos(time * 0.5) * moonOrbitRadius;
-  moon.position.z = -Math.sin(time * 0.5) * moonOrbitRadius;
-  moon.rotation.y = time * 0.5; 
-
-  moonOrbitGroup.rotation.y += 0.05 * dt;
+  moon.position.x = Math.cos(time * MOON_ORBIT_SPEED) * moonOrbitRadius;
+  moon.position.z = -Math.sin(time * MOON_ORBIT_SPEED) * moonOrbitRadius;
+  moon.rotation.y = time * MOON_ORBIT_SPEED;
 
   const orbitSpeed = 0.02;
   const angle = time * orbitSpeed;
